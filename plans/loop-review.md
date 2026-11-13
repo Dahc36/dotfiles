@@ -29,6 +29,9 @@
 - `loop-review poll` is the unattended cycle: it queues the PRs requesting me in each listed repo, moves every tracked row from what GitHub says, cleans up submitted and closed rounds, and reviews every `waiting for review` PR.
   - It prints `polling`, each repo's queue, each row moved and each review's progress on stdout, and errors on stderr.
   - When another `loop-review` holds the lock, it prints that it skips, naming the PR and step running, and exits 0.
+- `reviews/index.html` is the page: every tracked PR with its state, links and commands to copy.
+  - `review ready` and `review stale` offer no command: nothing discards my pending review, so `post` would refuse.
+  - `discarded` offers `loop-review review <clone> <number>`, and `failed` the failed step's rerun.
 
 ## Decisions
 
@@ -43,51 +46,24 @@
    - anchored on touched lines: added and context lines on `RIGHT`, removed lines on `LEFT`, every line of a range included
    - a `suggestion` block only on `RIGHT`, on a range GitHub can apply, and at most one per comment
    - every permalink into the reviewed repo resolves: the sha, the path at it and the line numbers
-5. The summary and `Unsettled` are read on the page, never posted to GitHub.
-6. A PR on the page is in one of these states:
+5. The page gains the commands that discard my pending review:
 
-   | State                 | Meaning                                                  |
-   | --------------------- | -------------------------------------------------------- |
-   | `waiting for review`  | requests me, not started                                 |
-   | `reviewing`           | `/review` running                                        |
-   | `drafting`            | `/review-draft` running                                  |
-   | `review ready`        | pending review posted                                    |
-   | `review stale`        | new commits since the reviewed head                      |
-   | `discarded`           | I discarded the pending review without submitting        |
-   | `failed`              | a step failed, with why and any denied tool calls        |
-
-   - A PR that turns into a draft, or drops my request, after posting stays `review ready`.
-   - A `discarded` PR is not queued again until a re-request after I submit, which starts a new round.
-7. The page offers links and commands to copy, per state:
-
-   | State                 | Links                                      | Commands                    |
-   | --------------------- | ------------------------------------------ | --------------------------- |
-   | `waiting for review`  | PR                                         |                             |
-   | `reviewing`           | PR                                         |                             |
-   | `drafting`            | PR, `review.md`                            |                             |
-   | `review ready`        | PR files, `review.md`, draft               | redraft, re-review          |
-   | `review stale`        | PR, `review.md`, draft                     | re-review                   |
-   | `discarded`           | PR, `review.md`, draft                     | re-review                   |
-   | `failed`              | PR, files where they exist                 | the failed step's rerun     |
+   | State           | Commands           |
+   | --------------- | ------------------ |
+   | `review ready`  | redraft, re-review |
+   | `review stale`  | re-review          |
 
    - `redraft` discards my pending review and reruns only `/review-draft`: `loop-review draft <clone> <number>`.
    - `re-review` discards my pending review and reruns `/review` and `/review-draft`: `loop-review review <clone> <number>`.
    - `redraft` and `re-review` refuse when my pending review changed since it was posted, unless forced.
-8. My pending review changed since it was posted when any of these holds:
+6. My pending review changed since it was posted when any of these holds:
    - a posted comment is missing
    - a comment was added
    - a comment has `lastEditedAt`
    - the body differs from the one posted
-9. launchd runs `loop-review poll` every 15 minutes.
-10. The page is `reviews/index.html`.
-    - The runner rewrites it atomically on every state change.
-    - It reloads itself every 30 seconds.
-    - A running step shows when it started.
-    - While the runner holds the lock, the page says so on top, naming the PR and step.
-      - NOTE: manual commands refuse meanwhile.
-    - A warning on top quotes the usage line holding sessions back, or says that `claude -p /usage` printed none.
-11. The runner holds no company code or data; fixtures use made-up PRs.
-12. The runner grows around `loop-review poll`, and `/review-bulk` works throughout:
-    1. The page and launchd.
-    2. `/review-bulk` switches to `loop-review adopt <clone> <number> <review.md>`, after which the runner drafts, posts and tracks the PR like its own.
-    - `/review-bulk` stays for the repos not listed.
+7. launchd runs `loop-review poll` every 15 minutes.
+8. The runner holds no company code or data; fixtures use made-up PRs.
+9. The runner grows around `loop-review poll`, and `/review-bulk` works throughout:
+   1. launchd.
+   2. `/review-bulk` switches to `loop-review adopt <clone> <number> <review.md>`, after which the runner drafts, posts and tracks the PR like its own.
+   - `/review-bulk` stays for the repos not listed.
