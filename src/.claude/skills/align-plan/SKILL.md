@@ -12,7 +12,7 @@ A plan is an `alignment.md` too big to build directly.
 
 `$ARGUMENTS` is the plan's path. Empty means `plan.md` at the root of the opened project; when that does not exist either, ask me which file.
 
-Nothing is built. The only files written are `alignment.md` and the plan, both following my prose principles. Neither is committed, and `.gitignore` is not touched.
+Nothing is built. The only files written are `alignment.md` and the plan, both following my prose principles. Neither is committed before the wrap-up's offer, and `.gitignore` is not touched.
 
 ## The step
 
@@ -68,4 +68,7 @@ Rewritten as `/align-build` rewrites `alignment.md` after a commit:
 6. Create the repo root when it does not exist, and move `alignment.md` there.
 7. End with one line and an offer:
    - the line names the step, where `alignment.md` went and what changed in the plan
-   - the offer is to commit alignment.md in the repo with a version of "align: <short headline>" that matches the repo's conventions.
+   - the offer is two commits, each matching its repo's conventions and just a short headline:
+     - `alignment.md` in the step's repo
+     - the rewritten or deleted plan in the plan's repo
+     - NOTE: each commit holds only those files.
