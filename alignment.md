@@ -66,11 +66,7 @@
 6. `ping.sh` is verified two ways:
    - the suite in `tests/ping/` for its own decisions, with every external command faked
    - a manual checklist for what the Mac really does, run once at build time
-7. The README's setup steps gain:
-   1. Install `terminal-notifier`
-   2. Send one test notification and allow it
-   3. Click it and allow control of iTerm2
-8. It ships with no PR, as commits on `main`.
+7. It ships with no PR, as commits on `main`.
 
 ## The manual checklist
 

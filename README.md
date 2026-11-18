@@ -10,8 +10,9 @@ AI principles live in `principles/`, are read through `aiprinciples`, and are no
    1. NOTE: if already installed, run `brew upgrade` instead
 2. Install [fzf](https://github.com/junegunn/fzf)
 3. Install [ripgrep](https://github.com/burntsushi/ripgrep)
-4. Run `make check` and read what it would do
-5. Run `make link`
+4. Install [terminal-notifier](https://github.com/julienXX/terminal-notifier)
+5. Run `make check` and read what it would do
+6. Run `make link`
 
 ## Commands
 
