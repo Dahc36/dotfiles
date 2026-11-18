@@ -6,6 +6,7 @@ fake_session_on_screen() {
   echo "/dev/ttys001" > current_tab_tty
   echo "/dev/ttys001" > session_client_ttys
   echo 1 > pane_in_view
+  echo "ttys001" > claude_tty
   echo 0 > terminal_notifier_status
 
   mkdir bin
@@ -38,6 +39,18 @@ case "\$1" in
   display-message) cat "$tmp_dir/pane_in_view" ;;
   list-clients) cat "$tmp_dir/session_client_ttys" ;;
   select-window | select-pane) echo "\$@" >> "$tmp_dir/tmux_selections" ;;
+esac
+FAKE
+
+  # only Claude, the parent of the hook's shell, has a terminal
+  cat > bin/ps <<FAKE
+#!/bin/sh
+claude_pid=4242
+case "\$2 \$4" in
+  "tty= \$claude_pid") cat "$tmp_dir/claude_tty" ;;
+  "tty= "*) echo "??" ;;
+  "ppid= \$claude_pid") echo 1 ;;
+  "ppid= "*) echo "\$claude_pid" ;;
 esac
 FAKE
 

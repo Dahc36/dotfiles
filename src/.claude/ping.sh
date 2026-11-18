@@ -13,27 +13,52 @@ pane_is_in_view() {
   [[ $(tmux display-message -p -t "$TMUX_PANE" "$in_current_window_and_not_hidden_by_a_zoom") == 1 ]]
 }
 
+in_tmux() {
+  [[ -n "${TMUX_PANE:-}" ]]
+}
+
+tmux_client_ttys() {
+  local pane="$1"
+  tmux list-clients -t "$pane" -F '#{client_tty}'
+}
+
+claude_tty() {
+  local process=$PPID no_tty="??" tty
+  while (( process > 1 )); do
+    tty=$(ps -o tty= -p "$process" | tr -d ' ')
+    if [[ "$tty" != "$no_tty" ]]; then
+      echo "/dev/$tty"
+      return
+    fi
+    process=$(ps -o ppid= -p "$process" | tr -d ' ')
+  done
+}
+
+session_tab_ttys() {
+  if in_tmux; then tmux_client_ttys "$TMUX_PANE"; else claude_tty; fi
+}
+
 session_tab_is_current() {
   local current_tab_tty
   current_tab_tty=$(osascript -e 'tell application "iTerm2" to tty of current session of current tab of current window')
-  tmux list-clients -t "$TMUX_PANE" -F '#{client_tty}' | grep -qx "$current_tab_tty"
+  session_tab_ttys | grep -qx "$current_tab_tty"
 }
 
 session_is_on_screen() {
-  [[ -n "${TMUX_PANE:-}" ]] && iterm_is_frontmost && pane_is_in_view && session_tab_is_current
+  if in_tmux && ! pane_is_in_view; then return 1; fi
+  iterm_is_frontmost && session_tab_is_current
 }
 
-select_session_tab() {
-  local session_client_ttys
-  session_client_ttys=$(tmux list-clients -t "$1" -F '#{client_tty}')
-  osascript - "$session_client_ttys" <<'APPLESCRIPT'
-on run {sessionClientTtys}
+go_to_tab() {
+  local tab_ttys="$1"
+  osascript - "$tab_ttys" <<'APPLESCRIPT'
+on run {tabTtys}
   tell application "iTerm2"
     activate
     repeat with aWindow in windows
       repeat with aTab in tabs of aWindow
         repeat with aSession in sessions of aTab
-          if tty of aSession is in paragraphs of sessionClientTtys then
+          if tty of aSession is in paragraphs of tabTtys then
             select aWindow
             select aTab
             return
@@ -46,15 +71,17 @@ end run
 APPLESCRIPT
 }
 
-go_to_session() {
+go_to_tmux_pane() {
   local pane="$1"
-  select_session_tab "$pane"
+  go_to_tab "$(tmux_client_ttys "$pane")"
   tmux select-window -t "$pane"
   tmux select-pane -t "$pane"
 }
 
 command_going_to_session() {
-  printf '%q ' env "PATH=$PATH" "TMUX=$TMUX" bash "$(realpath "$0")" go-to-session "$TMUX_PANE"
+  local destination=(go-to-tab "$(claude_tty)")
+  if in_tmux; then destination=(go-to-tmux-pane "$TMUX_PANE"); fi
+  printf '%q ' env "PATH=$PATH" "TMUX=${TMUX:-}" bash "$(realpath "$0")" "${destination[@]}"
 }
 
 report_broken_ping() {
@@ -86,7 +113,7 @@ ping() {
 
   local banner=(-title "${project_root##*/}" -message "$reason" -sound default -group "$session_id")
   if [[ -n "$branch" ]]; then banner+=(-subtitle "$branch"); fi
-  if [[ -n "${TMUX_PANE:-}" ]]; then banner+=(-execute "$(command_going_to_session)"); fi
+  banner+=(-execute "$(command_going_to_session)")
 
   local notifications_not_allowed=3 notifier_status=0
   terminal-notifier "${banner[@]}" || notifier_status=$?
@@ -97,6 +124,7 @@ ping() {
 }
 
 case "${1:-}" in
-  go-to-session) go_to_session "$2" ;;
+  go-to-tmux-pane) go_to_tmux_pane "$2" ;;
+  go-to-tab) go_to_tab "$2" ;;
   *) ping ;;
 esac

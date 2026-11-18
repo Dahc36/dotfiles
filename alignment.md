@@ -8,12 +8,11 @@
     - an idle prompt
     - a dialog an MCP server opens, as a form or as a URL to visit
   - It posts nothing for a session already on my screen.
-    - Outside tmux it cannot tell, and always posts.
   - Clicking the banner takes me to the session:
     - iTerm2 comes forward
-    - the tab attached to that tmux session is selected
+    - the session's tab is selected
     - the tmux window and pane where Claude runs are selected
-  - Outside tmux the banner does nothing on a click.
+  - The session's tab is the one attached to its tmux session, or outside tmux the one on Claude's own tty.
   - When it cannot post the banner, an `osascript` banner says what is broken and how to fix it, for:
     - a missing `terminal-notifier`
     - notifications macOS has not allowed
@@ -60,11 +59,9 @@
 4. The ping shows up as a macOS notification banner, with no tmux signal.
 5. The ping arrives after the harness's own delays, with no `Stop` hook.
    1. NOTE: pinging the moment a turn ends is a later addition, if the minute feels long.
-6. A session with no iTerm2 tab still pings.
-   - Outside tmux, the tab is found by Claude's own tty, and everything works the same, the on-screen check included.
-   - In a detached tmux session:
-     - the click only brings iTerm2 forward
-     - the banner's second line names the tmux session to attach to, in place of the branch
+6. A detached tmux session still pings.
+   - The click only brings iTerm2 forward.
+   - The banner's second line names the tmux session to attach to, in place of the branch.
 7. `ping.sh` is verified two ways:
    - the suite in `tests/ping/` for its own decisions, with every external command faked
    - a manual checklist for what the Mac really does, run once at build time
