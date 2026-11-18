@@ -3,7 +3,10 @@
 ## Facts
 
 - `src/.claude/ping.sh` posts the banner for a stopped session: the project, the git branch and the reason.
-  - Nothing calls it: `src/.claude/settings.json` has no hooks.
+  - A `Notification` hook in `src/.claude/settings.json` calls it as `~/.claude/ping.sh`, for:
+    - a permission prompt
+    - an idle prompt
+    - a dialog an MCP server opens, as a form or as a URL to visit
   - It posts nothing for a session already on my screen.
     - Outside tmux it cannot tell, and always posts.
   - Clicking the banner takes me to the session:
@@ -35,13 +38,11 @@
   - `permission_prompt` fires once a permission prompt has waited a few seconds
   - `idle_prompt` fires about a minute after a turn ends, unless I typed or a background agent is still running
   - neither delay is documented as configurable
-  - the command receives the session id, the working directory, the message and the notification type
   - it has no way to know whether I am looking at that session
   - whether it fires in `claude -p` is not documented
 - Claude Code's own desktop notification, per the docs:
   - needs `allow-passthrough on` in tmux and the `iterm2` channel
   - sends nothing from a tmux window I am not viewing
-- A skill can declare hooks in its frontmatter; they register when the skill is invoked and last the session.
 
 ## Decisions
 
@@ -56,35 +57,28 @@
    - An agent that wants my opinion stops and asks.
 3. Only the sessions I talk to directly ping.
    - A headless `claude -p` run or a subagent reports to its parent, and the parent pings when it stops.
-4. The ping is a `Notification` hook in `src/.claude/settings.json`, always on, with no skill.
-   - The harness detects a stopped session by itself, so no agent decides anything.
-5. The ping shows up as a macOS notification banner, with no tmux signal.
-6. The ping arrives after the harness's own delays, with no `Stop` hook.
+4. The ping shows up as a macOS notification banner, with no tmux signal.
+5. The ping arrives after the harness's own delays, with no `Stop` hook.
    1. NOTE: pinging the moment a turn ends is a later addition, if the minute feels long.
-7. A session with no iTerm2 tab still pings.
+6. A session with no iTerm2 tab still pings.
    - Outside tmux, the tab is found by Claude's own tty, and everything works the same, the on-screen check included.
    - In a detached tmux session:
      - the click only brings iTerm2 forward
      - the banner's second line names the tmux session to attach to, in place of the branch
-8. `settings.json` points the hook at `~/.claude/ping.sh`.
-9. `ping.sh` is verified two ways:
+7. `ping.sh` is verified two ways:
    - the suite in `tests/ping/` for its own decisions, with every external command faked
    - a manual checklist for what the Mac really does, run once at build time
-10. The README's setup steps gain:
-    1. Install `terminal-notifier`
-    2. Send one test notification and allow it
-    3. Click it and allow control of iTerm2
-11. The hook listens to the notification types that mean a session is stopped:
-    - a permission prompt
-    - an idle prompt
-    - a dialog an MCP server opens to ask me something
-12. When the hook cannot ping, an `osascript` banner reports the error.
-    - It says what is broken and how to fix it.
-    - It never stands in for the ping.
-    - The causes it covers:
-      - `terminal-notifier` is missing
-      - macOS has not allowed its notifications
-13. It ships with no PR, as commits on `main`.
+8. The README's setup steps gain:
+   1. Install `terminal-notifier`
+   2. Send one test notification and allow it
+   3. Click it and allow control of iTerm2
+9. When the hook cannot ping, an `osascript` banner reports the error.
+   - It says what is broken and how to fix it.
+   - It never stands in for the ping.
+   - The causes it covers:
+     - `terminal-notifier` is missing
+     - macOS has not allowed its notifications
+10. It ships with no PR, as commits on `main`.
 
 ## The manual checklist
 

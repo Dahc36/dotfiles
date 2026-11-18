@@ -9,6 +9,19 @@
     "command": "~/.claude/statusline.sh",
     "refreshInterval": 60
   },
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt|elicitation_dialog|elicitation_url_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/ping.sh"
+          }
+        ]
+      }
+    ]
+  },
   "feedbackDrafts": "off",
   "tui": "default",
   "theme": "dark",
