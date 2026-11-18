@@ -7,6 +7,7 @@ test_suites=(
   "aiprinciples"
   "diff"
   "link"
+  "ping"
   "pull"
   "remove"
   "restore"
