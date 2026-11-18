@@ -22,6 +22,14 @@ tmux_client_ttys() {
   tmux list-clients -t "$pane" -F '#{client_tty}'
 }
 
+tmux_session_is_detached() {
+  [[ -z "$(tmux_client_ttys "$TMUX_PANE")" ]]
+}
+
+tmux_session_name() {
+  tmux display-message -p -t "$TMUX_PANE" '#{session_name}'
+}
+
 claude_tty() {
   local process=$PPID no_tty="??" tty
   while (( process > 1 )); do
@@ -84,6 +92,15 @@ command_going_to_session() {
   printf '%q ' env "PATH=$PATH" "TMUX=${TMUX:-}" bash "$(realpath "$0")" "${destination[@]}"
 }
 
+session_whereabouts() {
+  local directory="$1"
+  if in_tmux && tmux_session_is_detached; then
+    echo "attach to $(tmux_session_name)"
+    return
+  fi
+  git -C "$directory" branch --show-current 2> /dev/null || true
+}
+
 report_broken_ping() {
   local problem="$1" fix="$2"
   osascript - "$problem" "$fix" <<'APPLESCRIPT'
@@ -107,12 +124,12 @@ ping() {
   directory=$(jq -r '.cwd' <<< "$input")
   reason=$(jq -r '.message' <<< "$input")
 
-  local project_root branch
+  local project_root whereabouts
   project_root=$(git -C "$directory" rev-parse --show-toplevel 2> /dev/null || echo "$directory")
-  branch=$(git -C "$directory" branch --show-current 2> /dev/null || true)
+  whereabouts=$(session_whereabouts "$directory")
 
   local banner=(-title "${project_root##*/}" -message "$reason" -sound default -group "$session_id")
-  if [[ -n "$branch" ]]; then banner+=(-subtitle "$branch"); fi
+  if [[ -n "$whereabouts" ]]; then banner+=(-subtitle "$whereabouts"); fi
   banner+=(-execute "$(command_going_to_session)")
 
   local notifications_not_allowed=3 notifier_status=0

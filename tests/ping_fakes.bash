@@ -6,6 +6,7 @@ fake_session_on_screen() {
   echo "/dev/ttys001" > current_tab_tty
   echo "/dev/ttys001" > session_client_ttys
   echo 1 > pane_in_view
+  echo "shop-fix" > session_name
   echo "ttys001" > claude_tty
   echo 0 > terminal_notifier_status
 
@@ -36,7 +37,12 @@ FAKE
   cat > bin/tmux <<FAKE
 #!/bin/sh
 case "\$1" in
-  display-message) cat "$tmp_dir/pane_in_view" ;;
+  display-message)
+    case "\$*" in
+      *session_name*) cat "$tmp_dir/session_name" ;;
+      *) cat "$tmp_dir/pane_in_view" ;;
+    esac
+    ;;
   list-clients) cat "$tmp_dir/session_client_ttys" ;;
   select-window | select-pane) echo "\$@" >> "$tmp_dir/tmux_selections" ;;
 esac
