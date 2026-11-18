@@ -11,6 +11,7 @@ test_body() {
 
   # the temp dir sits inside this repo, which git must not find
   PATH="$tmp_dir/bin:$PATH" \
+  TMUX=/tmp/tmux-501/default,1,0 \
   TMUX_PANE=%1 \
   GIT_CEILING_DIRECTORIES="$tmp_dir" \
   bash ../src/.claude/ping.sh <<JSON

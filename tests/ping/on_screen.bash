@@ -8,6 +8,7 @@ test_body() {
   git init -q -b fix-login shop
 
   PATH="$tmp_dir/bin:$PATH" \
+  TMUX=/tmp/tmux-501/default,1,0 \
   TMUX_PANE=%1 \
   bash ../src/.claude/ping.sh <<JSON
 {

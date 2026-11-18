@@ -11,6 +11,7 @@ test_body() {
   mkdir -p shop/app/models
 
   PATH="$tmp_dir/bin:$PATH" \
+  TMUX=/tmp/tmux-501/default,1,0 \
   TMUX_PANE=%1 \
   bash ../src/.claude/ping.sh <<JSON
 {

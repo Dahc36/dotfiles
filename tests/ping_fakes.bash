@@ -19,7 +19,10 @@ FAKE
 
   cat > bin/osascript <<FAKE
 #!/bin/sh
-cat "$tmp_dir/current_tab_tty"
+case "\$1" in
+  -) shift; echo "\$@" > "$tmp_dir/tab_selected_among_ttys" ;;
+  *) cat "$tmp_dir/current_tab_tty" ;;
+esac
 FAKE
 
   cat > bin/tmux <<FAKE
@@ -27,6 +30,7 @@ FAKE
 case "\$1" in
   display-message) cat "$tmp_dir/pane_in_view" ;;
   list-clients) cat "$tmp_dir/session_client_ttys" ;;
+  select-window | select-pane) echo "\$@" >> "$tmp_dir/tmux_selections" ;;
 esac
 FAKE
 

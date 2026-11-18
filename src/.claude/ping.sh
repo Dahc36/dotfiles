@@ -23,17 +23,61 @@ session_is_on_screen() {
   [[ -n "${TMUX_PANE:-}" ]] && iterm_is_frontmost && pane_is_in_view && session_tab_is_current
 }
 
-if session_is_on_screen; then exit 0; fi
+select_session_tab() {
+  local session_client_ttys
+  session_client_ttys=$(tmux list-clients -t "$1" -F '#{client_tty}')
+  osascript - "$session_client_ttys" <<'APPLESCRIPT'
+on run {sessionClientTtys}
+  tell application "iTerm2"
+    activate
+    repeat with aWindow in windows
+      repeat with aTab in tabs of aWindow
+        repeat with aSession in sessions of aTab
+          if tty of aSession is in paragraphs of sessionClientTtys then
+            select aWindow
+            select aTab
+            return
+          end if
+        end repeat
+      end repeat
+    end repeat
+  end tell
+end run
+APPLESCRIPT
+}
 
-input=$(cat)
-session_id=$(jq -r '.session_id' <<< "$input")
-directory=$(jq -r '.cwd' <<< "$input")
-reason=$(jq -r '.message' <<< "$input")
+go_to_session() {
+  local pane="$1"
+  select_session_tab "$pane"
+  tmux select-window -t "$pane"
+  tmux select-pane -t "$pane"
+}
 
-project_root=$(git -C "$directory" rev-parse --show-toplevel 2> /dev/null || echo "$directory")
-branch=$(git -C "$directory" branch --show-current 2> /dev/null || true)
+command_going_to_session() {
+  printf '%q ' env "PATH=$PATH" "TMUX=$TMUX" bash "$(realpath "$0")" go-to-session "$TMUX_PANE"
+}
 
-banner=(-title "${project_root##*/}" -message "$reason" -sound default -group "$session_id")
-if [[ -n "$branch" ]]; then banner+=(-subtitle "$branch"); fi
+ping() {
+  if session_is_on_screen; then return; fi
 
-terminal-notifier "${banner[@]}"
+  local input session_id directory reason
+  input=$(cat)
+  session_id=$(jq -r '.session_id' <<< "$input")
+  directory=$(jq -r '.cwd' <<< "$input")
+  reason=$(jq -r '.message' <<< "$input")
+
+  local project_root branch
+  project_root=$(git -C "$directory" rev-parse --show-toplevel 2> /dev/null || echo "$directory")
+  branch=$(git -C "$directory" branch --show-current 2> /dev/null || true)
+
+  local banner=(-title "${project_root##*/}" -message "$reason" -sound default -group "$session_id")
+  if [[ -n "$branch" ]]; then banner+=(-subtitle "$branch"); fi
+  if [[ -n "${TMUX_PANE:-}" ]]; then banner+=(-execute "$(command_going_to_session)"); fi
+
+  terminal-notifier "${banner[@]}"
+}
+
+case "${1:-}" in
+  go-to-session) go_to_session "$2" ;;
+  *) ping ;;
+esac
