@@ -30,15 +30,22 @@ tmux_session_name() {
   tmux display-message -p -t "$TMUX_PANE" '#{session_name}'
 }
 
-claude_tty() {
-  local process=$PPID no_tty="??" tty
+ancestor_processes() {
+  local process=$PPID
   while (( process > 1 )); do
+    echo "$process"
+    process=$(ps -o ppid= -p "$process" | tr -d ' ')
+  done
+}
+
+claude_tty() {
+  local process no_tty="??" tty
+  for process in $(ancestor_processes); do
     tty=$(ps -o tty= -p "$process" | tr -d ' ')
     if [[ "$tty" != "$no_tty" ]]; then
       echo "/dev/$tty"
       return
     fi
-    process=$(ps -o ppid= -p "$process" | tr -d ' ')
   done
 }
 
@@ -101,6 +108,23 @@ session_whereabouts() {
   git -C "$directory" branch --show-current 2> /dev/null || true
 }
 
+claude_session_status() {
+  local process session_file
+  for process in $(ancestor_processes); do
+    session_file="$HOME/.claude/sessions/$process.json"
+    if [[ -f "$session_file" ]]; then
+      jq -r '.status' "$session_file"
+      return
+    fi
+  done
+}
+
+session_is_waiting_on_its_own_command() {
+  local input="$1" waiting_on_background_command="shell"
+  [[ $(jq -r '.notification_type' <<< "$input") == idle_prompt ]] || return 1
+  [[ $(claude_session_status) == "$waiting_on_background_command" ]]
+}
+
 report_broken_ping() {
   local problem="$1" fix="$2"
   osascript - "$problem" "$fix" <<'APPLESCRIPT'
@@ -113,13 +137,16 @@ APPLESCRIPT
 ping() {
   if session_is_on_screen; then return; fi
 
+  local input
+  input=$(cat)
+  if session_is_waiting_on_its_own_command "$input"; then return; fi
+
   if ! command -v terminal-notifier > /dev/null; then
     report_broken_ping "terminal-notifier is missing" "Run: brew install terminal-notifier"
     return 1
   fi
 
-  local input session_id directory reason
-  input=$(cat)
+  local session_id directory reason
   session_id=$(jq -r '.session_id' <<< "$input")
   directory=$(jq -r '.cwd' <<< "$input")
   reason=$(jq -r '.message' <<< "$input")

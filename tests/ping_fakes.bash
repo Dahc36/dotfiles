@@ -1,3 +1,5 @@
+fake_claude_pid=4242
+
 # The fakes answer from files in the temp dir, which a scenario rewrites to leave the screen.
 fake_session_on_screen() {
   local tmp_dir="$1"
@@ -51,7 +53,7 @@ FAKE
   # only Claude, the parent of the hook's shell, has a terminal
   cat > bin/ps <<FAKE
 #!/bin/sh
-claude_pid=4242
+claude_pid=$fake_claude_pid
 case "\$2 \$4" in
   "tty= \$claude_pid") cat "$tmp_dir/claude_tty" ;;
   "tty= "*) echo "??" ;;
@@ -68,4 +70,11 @@ exit "\$status"
 FAKE
 
   chmod +x bin/*
+}
+
+fake_session_status() {
+  local tmp_dir="$1" status="$2"
+
+  mkdir -p "$tmp_dir/.claude/sessions"
+  echo "{\"status\": \"$status\"}" > "$tmp_dir/.claude/sessions/$fake_claude_pid.json"
 }
