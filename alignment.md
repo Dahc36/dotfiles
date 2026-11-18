@@ -4,6 +4,8 @@
 
 - `src/.claude/ping.sh` posts the banner for a stopped session: the project, the git branch and the reason.
   - Nothing calls it: `src/.claude/settings.json` has no hooks.
+  - It posts nothing for a session already on my screen.
+    - Outside tmux it cannot tell, and always posts.
 - Claude sessions run side by side, each in its own tmux session, inside iTerm2.
 - tmux flags a window that rings the bell (`monitor-bell on`).
 - tmux drops the escape sequences iTerm2 uses for its own notifications (`allow-passthrough off`).
@@ -15,11 +17,6 @@
   - Until macOS allows its notifications, it posts nothing and exits with an error.
   - Tested: clicking its banner ran a command that selected this tmux session's iTerm2 tab, found by the client's tty.
   - The first click makes macOS ask whether it may control iTerm2.
-- A script can tell whether a session is on screen, from:
-  - the frontmost app, through `lsappinfo`
-  - the tty of iTerm2's current tab, compared with the tmux client's
-  - whether Claude's pane is the one in view in its tmux window
-  - Tested: it told this session's tab from another tab, both ways.
 - Agents run as:
   - interactive sessions
   - headless `claude -p` sessions, as `/review-bulk` launches them
@@ -62,39 +59,33 @@
    - iTerm2 comes forward
    - the tab attached to that tmux session is selected
    - the tmux window and pane where Claude runs are selected
-7. A session already on my screen does not ping.
-   - It is on screen when all of these hold:
-     - iTerm2 is the frontmost app
-     - iTerm2's current tab is the one attached to that tmux session
-     - Claude's pane is the one in view in its tmux window
-   - If I walk away with that tab in front, nothing pings, until the phone channel exists.
-8. The ping arrives after the harness's own delays, with no `Stop` hook.
-    1. NOTE: pinging the moment a turn ends is a later addition, if the minute feels long.
-9. A session with no iTerm2 tab still pings.
-   - Outside tmux, the tab is found by Claude's own tty, and everything works the same.
+7. The ping arrives after the harness's own delays, with no `Stop` hook.
+   1. NOTE: pinging the moment a turn ends is a later addition, if the minute feels long.
+8. A session with no iTerm2 tab still pings.
+   - Outside tmux, the tab is found by Claude's own tty, and everything works the same, the on-screen check included.
    - In a detached tmux session:
      - the click only brings iTerm2 forward
      - the banner's second line names the tmux session to attach to, in place of the branch
-10. `settings.json` points the hook at `~/.claude/ping.sh`.
+9. `settings.json` points the hook at `~/.claude/ping.sh`.
     - The same script handles the click.
-11. `ping.sh` is verified two ways:
+10. `ping.sh` is verified two ways:
     - the suite in `tests/ping/` for its own decisions, with every external command faked
     - a manual checklist for what the Mac really does, run once at build time
-12. The README's setup steps gain:
+11. The README's setup steps gain:
     1. Install `terminal-notifier`
     2. Send one test notification and allow it
     3. Click it and allow control of iTerm2
-13. The hook listens to the notification types that mean a session is stopped:
+12. The hook listens to the notification types that mean a session is stopped:
     - a permission prompt
     - an idle prompt
     - a dialog an MCP server opens to ask me something
-14. When the hook cannot ping, an `osascript` banner reports the error.
+13. When the hook cannot ping, an `osascript` banner reports the error.
     - It says what is broken and how to fix it.
     - It never stands in for the ping.
     - The causes it covers:
       - `terminal-notifier` is missing
       - macOS has not allowed its notifications
-15. It ships with no PR, as commits on `main`.
+14. It ships with no PR, as commits on `main`.
 
 ## The manual checklist
 

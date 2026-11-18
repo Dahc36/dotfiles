@@ -1,16 +1,17 @@
 source tests/utils.bash
+source tests/ping_fakes.bash
 
 test_body() {
   local tmp_dir="$1"
 
-  mkdir bin
-  printf '#!/bin/sh\nprintf "%%s %%s\\n" "$@" > "%s/banner"\n' "$tmp_dir" > bin/terminal-notifier
-  chmod +x bin/terminal-notifier
+  fake_session_on_screen "$tmp_dir"
+  echo "com.apple.Safari" > frontmost_app
 
   mkdir notes
 
   # the temp dir sits inside this repo, which git must not find
   PATH="$tmp_dir/bin:$PATH" \
+  TMUX_PANE=%1 \
   GIT_CEILING_DIRECTORIES="$tmp_dir" \
   bash ../src/.claude/ping.sh <<JSON
 {

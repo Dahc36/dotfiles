@@ -1,15 +1,16 @@
 source tests/utils.bash
+source tests/ping_fakes.bash
 
 test_body() {
   local tmp_dir="$1"
 
-  mkdir bin
-  printf '#!/bin/sh\nprintf "%%s %%s\\n" "$@" > "%s/banner"\n' "$tmp_dir" > bin/terminal-notifier
-  chmod +x bin/terminal-notifier
+  fake_session_on_screen "$tmp_dir"
+  echo "com.apple.Safari" > frontmost_app
 
   git init -q -b fix-login shop
 
   PATH="$tmp_dir/bin:$PATH" \
+  TMUX_PANE=%1 \
   bash ../src/.claude/ping.sh <<JSON
 {
   "session_id": "session-1",
