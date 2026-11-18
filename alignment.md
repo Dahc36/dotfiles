@@ -14,13 +14,13 @@
     - the tab attached to that tmux session is selected
     - the tmux window and pane where Claude runs are selected
   - Outside tmux the banner does nothing on a click.
+  - When it cannot post the banner, an `osascript` banner says what is broken and how to fix it, for:
+    - a missing `terminal-notifier`
+    - notifications macOS has not allowed
 - Claude sessions run side by side, each in its own tmux session, inside iTerm2.
 - tmux flags a window that rings the bell (`monitor-bell on`).
 - tmux drops the escape sequences iTerm2 uses for its own notifications (`allow-passthrough off`).
 - Each attached tmux session has its own iTerm2 client, so its own tab or window.
-- `osascript` is the only notifier installed.
-  - A banner it posts cannot act on a click.
-  - Tested: its banners show on this Mac.
 - `terminal-notifier` is in Homebrew, bottled for this macOS, and installed as a trial.
   - Until macOS allows its notifications, it posts nothing and exits with an error.
   - The first click makes macOS ask whether it may control iTerm2.
@@ -72,13 +72,7 @@
    1. Install `terminal-notifier`
    2. Send one test notification and allow it
    3. Click it and allow control of iTerm2
-9. When the hook cannot ping, an `osascript` banner reports the error.
-   - It says what is broken and how to fix it.
-   - It never stands in for the ping.
-   - The causes it covers:
-     - `terminal-notifier` is missing
-     - macOS has not allowed its notifications
-10. It ships with no PR, as commits on `main`.
+9. It ships with no PR, as commits on `main`.
 
 ## The manual checklist
 

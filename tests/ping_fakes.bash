@@ -6,6 +6,7 @@ fake_session_on_screen() {
   echo "/dev/ttys001" > current_tab_tty
   echo "/dev/ttys001" > session_client_ttys
   echo 1 > pane_in_view
+  echo 0 > terminal_notifier_status
 
   mkdir bin
 
@@ -20,7 +21,13 @@ FAKE
   cat > bin/osascript <<FAKE
 #!/bin/sh
 case "\$1" in
-  -) shift; echo "\$@" > "$tmp_dir/tab_selected_among_ttys" ;;
+  -)
+    shift
+    case "\$(cat)" in
+      *"display notification"*) printf "%s\n" "\$@" > "$tmp_dir/error_banner" ;;
+      *) echo "\$@" > "$tmp_dir/tab_selected_among_ttys" ;;
+    esac
+    ;;
   *) cat "$tmp_dir/current_tab_tty" ;;
 esac
 FAKE
@@ -36,7 +43,9 @@ FAKE
 
   cat > bin/terminal-notifier <<FAKE
 #!/bin/sh
-printf "%s %s\n" "\$@" > "$tmp_dir/banner"
+status=\$(cat "$tmp_dir/terminal_notifier_status")
+if [ "\$status" = 0 ]; then printf "%s %s\n" "\$@" > "$tmp_dir/banner"; fi
+exit "\$status"
 FAKE
 
   chmod +x bin/*

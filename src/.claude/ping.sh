@@ -57,8 +57,22 @@ command_going_to_session() {
   printf '%q ' env "PATH=$PATH" "TMUX=$TMUX" bash "$(realpath "$0")" go-to-session "$TMUX_PANE"
 }
 
+report_broken_ping() {
+  local problem="$1" fix="$2"
+  osascript - "$problem" "$fix" <<'APPLESCRIPT'
+on run {problem, fix}
+  display notification fix with title "The ping is broken" subtitle problem
+end run
+APPLESCRIPT
+}
+
 ping() {
   if session_is_on_screen; then return; fi
+
+  if ! command -v terminal-notifier > /dev/null; then
+    report_broken_ping "terminal-notifier is missing" "Run: brew install terminal-notifier"
+    return 1
+  fi
 
   local input session_id directory reason
   input=$(cat)
@@ -74,7 +88,12 @@ ping() {
   if [[ -n "$branch" ]]; then banner+=(-subtitle "$branch"); fi
   if [[ -n "${TMUX_PANE:-}" ]]; then banner+=(-execute "$(command_going_to_session)"); fi
 
-  terminal-notifier "${banner[@]}"
+  local notifications_not_allowed=3 notifier_status=0
+  terminal-notifier "${banner[@]}" || notifier_status=$?
+  if (( notifier_status == notifications_not_allowed )); then
+    report_broken_ping "macOS has not allowed terminal-notifier" "Allow it in System Settings > Notifications"
+  fi
+  return "$notifier_status"
 }
 
 case "${1:-}" in
