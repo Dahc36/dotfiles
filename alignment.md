@@ -24,9 +24,14 @@
   - A fix stands on a practice of the repo or a principle that states it plainly.
   - A finding that needs me stays in the file as an ask, with a proposal and the evidence.
   - A finding I answered is closed as the answer says.
-- `/pr-draft` writes `PR.md` and waits for my go-ahead before opening the draft PR.
-  - It stops when the branch already has an open PR.
-  - It drafts evidence as `TODO` placeholders and never captures it.
+- `/pr-push <base branch>` pushes the branch and opens the draft PR, or rewrites the title and body of the open one.
+  - With no argument, the base is the default branch.
+  - An open PR keeps its base.
+  - It reads why the change exists, its decisions and its manual steps from `alignment.md`, from the body of the open PR, or from both.
+  - Manual verification is numbered steps, each with its evidence right under it.
+  - Evidence already in the body of the open PR stays under its step, in whatever form it has.
+  - A step with no evidence yet gets no placeholder.
+- `/pr-draft` drafts evidence as `TODO` placeholders and never captures it.
 - A subagent can spawn subagents and invoke skills.
   - It sees only the skills without `disable-model-invocation: true`.
   - It cannot ask me anything: its final report to its caller is its only way out.
@@ -75,14 +80,9 @@
    - NOTE: the file holds only what is left, so a session can stop anywhere and resume.
 7. A pass repeats its hunt and squash until a round changes nothing in the repo.
 8. The PR loop:
-   1. `/pr-push`, a new skill, pushes the branch and opens the draft PR, or rewrites the title and body of the open one.
-      - It waits for no go-ahead.
-      - `/pr-draft` is untouched.
-      - It defines a description shorter than `/pr-draft`'s: why the change exists, the decisions the diff does not explain, and how it is verified.
-      - Manual verification is numbered steps, each with its evidence right under it, in whatever form `/pr-test` produced.
-      - The repo's PR template, then its `CONTRIBUTING.md`, name the sections.
-      - With neither, the sections are `Context`, `Changelog` and `QA`.
+   1. `/pr-push` pushes the branch and opens the draft PR, or rewrites the title and body of the open one.
    2. `/pr-test`, a new skill, runs the manual steps the PR describes and puts their evidence in the PR body.
+      - The evidence of a step goes right under it, in whatever form shows its result.
       - When the repo lacks the instructions or the tools to do so, it asks me.
       - A step whose result is not the expected one becomes a proven finding in `bug-findings.md`, for the bug pass that follows.
    3. The bug, quality and bug passes run again, on the whole PR.
