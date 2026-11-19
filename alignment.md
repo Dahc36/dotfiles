@@ -11,6 +11,11 @@
   - Each finding is proven or unsettled.
   - The findings already in the file stay.
   - Its stated intent is `alignment.md` as git has it where the range begins, or as first committed inside it.
+- `/bug-squash <commit>` closes the findings of `bug-findings.md`, each in a commit of its own.
+  - A bug is fixed along with a case that fails if it comes back.
+  - A refuted suspicion leaves a case showing the behavior is right.
+  - A finding that needs me stays in the file as an ask, with a proposal and the evidence.
+  - A finding I answered is closed as the answer says.
 - `/review` finds bugs and quality problems in a PR, in separate passes, and fixes none.
   - Its quality pass reads `aiprinciples code`.
 - `/pr-draft` writes `PR.md` and waits for my go-ahead before opening the draft PR.
@@ -57,12 +62,7 @@
    - The hunts read the step so far: from the commit before the build up to `HEAD`.
 4. A bug pass:
    1. `/bug-hunt` hunts the range.
-   2. `/bug-squash` fixes every proven finding and settles every unsettled one.
-      - A fix stays fixed: a check the repo already runs by itself would fail if the bug came back.
-        - The new case goes where that code's checks live, fails before the fix and passes after.
-        - The case and the fix are one commit.
-      - When no such check can reach the bug, it fixes nothing and asks me, proposing the smallest addition to the repo's testing or local setup that would.
-      - When the repo lacks the means to settle a finding, it asks me the same way.
+   2. `/bug-squash` closes the findings.
 5. A quality pass:
    1. `/quality-hunt` takes the diff and writes `quality-findings.md`, finding what `/review`'s quality pass finds, in code and in documentation.
       - It looks for what is hard to maintain or read, what could be simpler, and what invites a mistake.
@@ -87,9 +87,7 @@
 7. A pass repeats its hunt and squash until a round changes nothing in the repo.
    - Before fixing, a squash reads the fix commits of the range it was given.
    - A fix that would undo one of them is not made: the finding becomes an ask, with the commit and the reason of each side.
-8. A finding closed with no fix still leaves something in the repo:
-   - a refuted bug suspicion leaves a test showing the behavior is right
-   - a quality finding I say to leave leaves a practice or a principle saying so
+8. A quality finding I say to leave still leaves something in the repo: a practice or a principle saying so.
    - A later hunt may raise it again: the squash finds what was left, and drops it.
 9. The PR loop:
    1. `/pr-push`, a new skill, pushes the branch and opens the draft PR, or rewrites the title and body of the open one.
