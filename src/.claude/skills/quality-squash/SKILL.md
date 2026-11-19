@@ -1,0 +1,97 @@
+---
+name: quality-squash
+description: Close the findings of quality-findings.md, fixing each in a commit of its own on the grounds of a practice of the project or one of my principles, and leave in the file only the ones that need me. Only when I invoke it, or when another skill delegates to it; never on your own initiative.
+argument-hint: '<commit the range begins at>'
+---
+
+Close the findings of `quality-findings.md`, at the root of the project, and leave in it only the ones that need me.
+
+Each finding is a quality problem `/quality-hunt` found in a range of commits: where it sits and its harm, with no fix proposed.
+
+## The range
+
+- It begins at `git merge-base $ARGUMENTS HEAD` and ends at `HEAD`.
+- Its commits are `git log -p <beginning>..HEAD`.
+- With no argument, say so and stop.
+
+## Process
+
+1. Stop and say so, touching nothing, if either holds:
+   - there is no `quality-findings.md`
+   - a tracked file has uncommitted changes
+2. Give each finding to a fresh subagent that closes it, one at a time, since they share one working tree.
+   - A finding whose ask has no answer yet is skipped.
+   - A finding I answered is closed as the answer says.
+3. After each subagent, check that `git status --porcelain` prints what it printed before it.
+   - Otherwise stop and say so, touching nothing: the next subagent would build on what was left behind.
+4. Then update `quality-findings.md`:
+   - A closed finding is removed.
+   - An ask is written into its finding, with everything the subagent reported.
+   - When no finding is left, the file is removed.
+5. End with how many findings were fixed, how many were dropped, and how many wait on me.
+
+## Grounds
+
+A fix is made only on grounds that state it plainly:
+
+- a practice of the project: what it states in its documentation or enforces with its tooling
+  - A convention the code only follows is evidence for a proposal, never grounds for a fix.
+- a principle: one of the files printed by `aiprinciples code prose`
+
+Never bend a practice or a principle to fit.
+
+## Closing a finding
+
+The subagent never asks me anything: what needs me is reported as an ask.
+
+Whatever it reports, what it commits is all it adds to the project:
+
+- Before anything else, it notes what `git status --porcelain` prints.
+- Whatever it will not commit goes in a temporary directory outside the project.
+- Before reporting, it undoes whatever it changed and did not commit, until `git status --porcelain` prints the same again.
+
+The subagent:
+
+1. Reads the commits of the range, to know every fix already made and its reason.
+2. Reads every practice and every principle.
+3. Drops the finding, committing nothing, when either holds:
+   - the problem is no longer there
+   - a practice or a principle says to leave it
+4. Makes the fix that a practice or a principle states.
+5. Runs the project's existing checks that the change can make fail, and gets them passing.
+6. Commits the fix under a short headline that fits the project's convention.
+   - `quality-findings.md` is never committed.
+7. Reports one of:
+   - fixed, with the commit and its grounds
+   - dropped, with the reason
+   - an ask
+
+## Asks
+
+A finding becomes an ask when:
+
+- no practice and no principle states its fix plainly
+  - It proposes one that would.
+- its fix is to add a practice or a principle
+  - It proposes that one.
+- the fix would undo a fix of the range
+  - It names that commit, and gives the reason of each side.
+
+A proposal is the exact text and its home:
+
+- a principle in `aiprinciples --dir`, tagged `code` or `prose`, when the idea holds in any project
+  - NOTE: it names nothing of this project.
+- a practice where the project already documents its conventions, when it is the project's own
+
+Every ask carries the evidence I need to answer.
+
+## Answers
+
+Closing a finding as my answer says:
+
+- What I accepted is written following every file printed by `aiprinciples prose`.
+- An accepted practice goes in the fix's commit.
+- An accepted principle is committed alone, in the repo that holds it, under a short headline.
+  - It is never pushed.
+- A finding I said to leave gets no fix.
+  - A practice or a principle saying to leave it is still added, so that a later squash drops the finding.
