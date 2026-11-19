@@ -2,7 +2,11 @@
 
 ## Facts
 
-- `/align-build` builds one commit, runs `/refactor` on it, then commits and resets, leaving the commit to me.
+- `/align-commit` builds the next reasonable commit of `alignment.md` and removes it from there.
+  - The commit stands, with no `/refactor` and no coding principles behind it.
+  - When the shipping decision is the only pending work, it reports that the build is done.
+  - A decision `alignment.md` does not settle is taken from a principle of `aiprinciples implementation` that states it plainly.
+    - With none, it stops as a subagent, and reports the question with a proposal: what it would implement, and the principle that would have settled it.
 - `/review` finds bugs and quality problems in a PR, in separate passes, and fixes none.
   - Its bug pass never runs the project's checks.
   - Its quality pass reads `aiprinciples code`.
@@ -37,12 +41,11 @@
        3. writes only the survivors
      - a squash gives each finding to a fresh subagent, one at a time, since fixes share one working tree
 3. The commit loop, repeated until the branch is ready for a PR:
-   1. `/align-commit`, a new skill, builds the next reasonable commit and removes it from `alignment.md`.
-      - It does what `/align-build` does, with no `/refactor` and no coding principles.
-      - `/align-build` is untouched.
-      - A decision `alignment.md` does not settle goes to `/decide`:
-        - settled by my decision principles, the choice is recorded in `alignment.md` and the build goes on
-        - left open, it comes back to `/align-flow` with `/decide`'s lean, and I am asked as for a squash's ask
+   1. `/align-commit` builds the next commit.
+      - When it stops on a question, I am asked as for a squash's ask.
+      - A principle I accept is committed alone in dotfiles, under a short headline, and never pushed.
+      - An answer that leaves no principle is recorded in `alignment.md` as a decision.
+      - Then it runs again.
    2. A bug pass.
    3. A quality pass.
    4. A bug pass again, since quality fixes can add bugs or uncover them.
