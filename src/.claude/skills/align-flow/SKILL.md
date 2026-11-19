@@ -1,0 +1,135 @@
+---
+name: align-flow
+description: Build what alignment.md asks for, up to an open draft PR, one commit at a time, each one hunted for bugs and quality problems.
+disable-model-invocation: true
+---
+
+Build what `alignment.md` asks for, up to an open draft PR, stopping only for what needs me.
+
+`alignment.md` is the output of `/align`: a short list of facts and agreed decisions, at the root of the project.
+Its last decision is how the work ships.
+Every edit to it follows every file printed by `aiprinciples prose`.
+
+## The run
+
+A run covers one PR: with several in the shipping decision, the next one not open yet.
+I run it again for the next PR.
+
+Work that ships with no PR is one run.
+
+Refuse to start, touching nothing, when either holds:
+
+- there is no `alignment.md`
+- anything but `alignment.md` and the findings files is uncommitted
+
+The findings files are `bug-findings.md` and `quality-findings.md`, at the root of the project.
+They are never committed.
+
+## Delegating
+
+Hold as little context as you can: every step a separate agent can do goes to a fresh subagent.
+
+- Each skill named here runs in a subagent of its own, which invokes it through the Skill tool.
+- Choosing the next step is yours.
+- Asking me is yours, since a subagent cannot.
+  - It stops and reports what needs me, or leaves it in a findings file.
+  - Put each ask to me, one at a time, with its proposal and the evidence I need to answer.
+
+A commit of yours holds one change alone, under a short headline that fits the repo's convention.
+
+## The branch
+
+Start by proposing the run's branch and its base, with the reason, and wait until I approve or correct it:
+
+- a new branch from the default branch
+- a new branch on top of an existing one
+- the current branch
+
+The whole change is the range from the base up to `HEAD`.
+The base is:
+
+- with a PR, the branch the PR goes to
+- with no PR, the commit the run starts from
+
+Once approved:
+
+1. Switch to the branch.
+2. Write the base into the shipping decision, under its PR when it has one.
+3. Commit `alignment.md`.
+
+## Passes
+
+The passes over a range, each given the commit the range begins at:
+
+1. A bug pass.
+2. A quality pass.
+3. A bug pass again, since quality fixes can add bugs or uncover them.
+
+A pass repeats its round until one adds no commit.
+
+The round of a bug pass:
+
+1. `/bug-hunt <commit>` hunts the range into `bug-findings.md`.
+2. With a `bug-findings.md`, `/bug-squash <commit>` closes its findings.
+3. While the file is still there, every finding left in it waits on me:
+   1. Put each to me.
+   2. Write each answer next to its finding.
+   3. A fresh `/bug-squash <commit>` takes the answered findings.
+
+The round of a quality pass is the same, with `/quality-hunt`, `/quality-squash` and `quality-findings.md`.
+
+## The commit loop
+
+Repeat until `/align-commit` finds nothing left to build for the run:
+
+1. Note `HEAD`: the step begins there.
+2. `/align-commit`, told the PR the run covers, builds the next commit.
+3. The passes over the step: from where it begins up to `HEAD`.
+
+When `/align-commit` stops on a question:
+
+1. Put it to me.
+2. Settle my answer:
+   - A principle I accept:
+     1. Write it following every file printed by `aiprinciples prose`.
+     2. Commit it, in the repo that holds it.
+        - Never push it.
+   - An answer that leaves no principle:
+     1. Record it in `alignment.md`, as a decision.
+     2. Commit it.
+3. Run `/align-commit` again.
+
+## The PR loop
+
+1. `/pr-push <base>` pushes the branch and opens the draft PR, or rewrites the title and body of the open one.
+2. `/pr-test` runs the manual steps of the PR and puts their evidence in its body.
+   - Its findings wait in `bug-findings.md` for the bug pass that follows.
+3. The passes over the whole change.
+4. When a pass added a commit, go back to the first step.
+
+When `/pr-test` stops on asks:
+
+1. Put each to me.
+2. Commit an addition I accept, and push it.
+3. Run `/pr-test` again.
+
+Work that ships with no PR gets the passes over the whole change, once, in place of this loop.
+
+## The end
+
+1. Remove `alignment.md` and commit the removal.
+   - With a PR, push it.
+   - NOTE: an `alignment.md` committed on the base shows in the PR as a deletion.
+2. Write what the other PRs still need back as `alignment.md`, uncommitted, for the next run.
+   - What was kept only for the run's PR is dropped.
+3. End by telling me that the PR is up, with its URL, or that the work is built.
+
+## Resuming
+
+A run that stopped is resumed by running it again, since the repo holds where it was:
+
+- A base in the shipping decision marks the run to resume.
+  - Its branch is not proposed again.
+- A findings file is a pass to finish first, over the whole change.
+- An open PR of the branch is the PR loop, from its first step.
+- Otherwise, the commit loop goes on.
