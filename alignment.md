@@ -7,8 +7,11 @@
   - When the shipping decision is the only pending work, it reports that the build is done.
   - A decision `alignment.md` does not settle is taken from a principle of `aiprinciples implementation` that states it plainly.
     - With none, it stops as a subagent, and reports the question with a proposal: what it would implement, and the principle that would have settled it.
+- `/bug-hunt <commit>` hunts the bugs of the range from that commit up to `HEAD`, and adds the survivors to `bug-findings.md`.
+  - Each finding is proven or unsettled.
+  - The findings already in the file stay.
+  - Its stated intent is `alignment.md` as git has it where the range begins, or as first committed inside it.
 - `/review` finds bugs and quality problems in a PR, in separate passes, and fixes none.
-  - Its bug pass never runs the project's checks.
   - Its quality pass reads `aiprinciples code`.
 - `/pr-draft` writes `PR.md` and waits for my go-ahead before opening the draft PR.
   - It stops when the branch already has an open PR.
@@ -53,9 +56,7 @@
    - Every commit stands.
    - The hunts read the step so far: from the commit before the build up to `HEAD`.
 4. A bug pass:
-   1. `/bug-hunt` takes the diff and writes `bug-findings.md`, finding bugs as `/review`'s bug pass does.
-      - The stated intent is `alignment.md` as git has it where the hunted range begins, or as first committed inside it.
-      - Code that contradicts a decision in it is a finding, and so is work the range removed from it without building.
+   1. `/bug-hunt` hunts the range.
    2. `/bug-squash` fixes every proven finding and settles every unsettled one.
       - A fix stays fixed: a check the repo already runs by itself would fail if the bug came back.
         - The new case goes where that code's checks live, fails before the fix and passes after.
