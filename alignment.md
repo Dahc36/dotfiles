@@ -28,15 +28,16 @@
   - With no argument, the base is the default branch.
   - An open PR keeps its base.
   - It reads why the change exists, its decisions and its manual steps from `alignment.md`, from the body of the open PR, or from both.
-  - Manual verification is numbered steps, each with its evidence right under it.
   - Evidence already in the body of the open PR stays under its step, in whatever form it has.
-  - A step with no evidence yet gets no placeholder.
-- `/pr-draft` drafts evidence as `TODO` placeholders and never captures it.
+- `/pr-test` runs the manual steps of the branch's open PR, and puts the evidence of each under it in the PR body.
+  - It stops when `HEAD` is not the PR's head commit.
+  - A step whose result is not the expected one becomes a proven finding in `bug-findings.md`.
+  - A step the project lacks the instructions or the tools to run becomes an ask.
+    - The ask proposes the smallest addition to the project that would give them.
+    - As a subagent, it stops and reports its asks.
 - A subagent can spawn subagents and invoke skills.
   - It sees only the skills without `disable-model-invocation: true`.
   - It cannot ask me anything: its final report to its caller is its only way out.
-- `gh pr create` and `gh pr edit` upload an image or a video with `--attach`.
-  - A reference to the local file in the body is rewritten to point at the uploaded one.
 - A ping fires when the main session waits for me: `ping.sh` hooks the permission, idle and question prompts.
 
 ## Decisions
@@ -81,10 +82,11 @@
 7. A pass repeats its hunt and squash until a round changes nothing in the repo.
 8. The PR loop:
    1. `/pr-push` pushes the branch and opens the draft PR, or rewrites the title and body of the open one.
-   2. `/pr-test`, a new skill, runs the manual steps the PR describes and puts their evidence in the PR body.
-      - The evidence of a step goes right under it, in whatever form shows its result.
-      - When the repo lacks the instructions or the tools to do so, it asks me.
-      - A step whose result is not the expected one becomes a proven finding in `bug-findings.md`, for the bug pass that follows.
+   2. `/pr-test` runs the manual steps the PR describes and puts their evidence in the PR body.
+      - When it stops on asks, I am asked as for a squash's ask.
+      - An addition I accept is committed alone, under a short headline, and pushed.
+      - Then it runs again.
+      - Its findings are for the bug pass that follows.
    3. The bug, quality and bug passes run again, on the whole PR.
    4. Any fix sends it back to the first step of this loop; a round with no fix ends it.
 9. Work that ships with no PR gets no PR loop:
@@ -104,7 +106,7 @@
     - an accepted principle
     - every edit to `alignment.md`
 14. The findings files sit at the root of the repo and are never committed, as `review.md` and `PR.md` are.
-15. Only I invoke `/align-flow`; every other new skill can also be invoked by an agent, as `/align-build` can.
+15. Only I invoke `/align-flow`.
 16. The skills improve the repo and my principles over time, through what they ask me.
     - No skill says so, so that none holds back a question.
-17. It ships with no PR, as commits on `main`: one per skill, `/align-flow` last.
+17. It ships with no PR, as a commit on `main`.
