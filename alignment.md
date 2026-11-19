@@ -16,8 +16,10 @@
   - A refuted suspicion leaves a case showing the behavior is right.
   - A finding that needs me stays in the file as an ask, with a proposal and the evidence.
   - A finding I answered is closed as the answer says.
-- `/review` finds bugs and quality problems in a PR, in separate passes, and fixes none.
-  - Its quality pass reads `aiprinciples code`.
+- `/quality-hunt <commit>` hunts the quality problems of the range from that commit up to `HEAD`, and adds the survivors to `quality-findings.md`.
+  - Each finding carries the harm, as work someone will have to do, and proposes no fix.
+  - The findings already in the file stay.
+  - It reads no principles.
 - `/pr-draft` writes `PR.md` and waits for my go-ahead before opening the draft PR.
   - It stops when the branch already has an open PR.
   - It drafts evidence as `TODO` placeholders and never captures it.
@@ -41,13 +43,8 @@
      - The whole-change rounds hunt from that base up to `HEAD`.
      - A resumed session reads it there.
 2. It is an orchestrator that holds little context: every step a separate agent can do goes to one.
-   - Each skill it calls delegates to subagents the same way:
-     - a hunt:
-       1. lists candidates from the diff
-       2. gives each to a fresh subagent that tries to kill it, all in parallel
-          - each works in a git worktree of its own, so a hunt never touches the run's working tree
-       3. writes only the survivors
-     - a squash gives each finding to a fresh subagent, one at a time, since fixes share one working tree
+   - Each skill it calls delegates to subagents the same way.
+     - A squash gives each finding to a fresh subagent, one at a time, since fixes share one working tree.
 3. The commit loop, repeated until the branch is ready for a PR:
    1. `/align-commit` builds the next commit.
       - When it stops on a question, I am asked as for a squash's ask.
@@ -64,9 +61,7 @@
    1. `/bug-hunt` hunts the range.
    2. `/bug-squash` closes the findings.
 5. A quality pass:
-   1. `/quality-hunt` takes the diff and writes `quality-findings.md`, finding what `/review`'s quality pass finds, in code and in documentation.
-      - It looks for what is hard to maintain or read, what could be simpler, and what invites a mistake.
-      - It reads no principles.
+   1. `/quality-hunt` hunts the range.
    2. `/quality-squash` settles each finding's fix on a practice of the repo or a principle from `aiprinciples code prose`.
       - Only one that states the fix plainly counts: it never bends a practice or a principle to fit.
       - A practice is what the repo states in its docs or enforces with its tooling.
@@ -111,16 +106,15 @@
     3. When the last loop ends, what was kept only for the PR is dropped, and the removal of `alignment.md` is committed and pushed.
     4. What other PRs still need is written back as `alignment.md`, uncommitted, for the next run.
     - NOTE: an `alignment.md` committed on the base shows in the PR as a deletion.
-12. `/review` is untouched: each hunt states its own pass, in a few lines.
-13. Every skill is as small as it can be.
-14. Only the PR description gets a defined shape.
+12. Every skill is as small as it can be.
+13. Only the PR description gets a defined shape.
     - Every other output is read by agents: what it explains matters, its format does not.
-15. My prose principles, the files printed by `aiprinciples prose`, are followed by:
+14. My prose principles, the files printed by `aiprinciples prose`, are followed by:
     - the PR title and body
     - an accepted practice or principle
     - every edit to `alignment.md`
-16. The findings files sit at the root of the repo and are never committed, as `review.md` and `PR.md` are.
-17. Only I invoke `/align-flow`; every other new skill can also be invoked by an agent, as `/align-build` can.
-18. The skills improve the repo and my principles over time, through what they ask me.
+15. The findings files sit at the root of the repo and are never committed, as `review.md` and `PR.md` are.
+16. Only I invoke `/align-flow`; every other new skill can also be invoked by an agent, as `/align-build` can.
+17. The skills improve the repo and my principles over time, through what they ask me.
     - No skill says so, so that none holds back a question.
-19. It ships with no PR, as commits on `main`: one per skill, `/align-flow` last.
+18. It ships with no PR, as commits on `main`: one per skill, `/align-flow` last.
