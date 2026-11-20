@@ -102,10 +102,14 @@ When `/align-commit` stops on a question:
 ## The PR loop
 
 1. `/pr-push <base>` pushes the branch and opens the draft PR, or rewrites the title and body of the open one.
-2. `/pr-test` runs the manual steps of the PR and puts their evidence in its body.
+2. Leave the PR body as the only home of why the change exists, its decisions and its manual steps:
+   1. Remove them from `alignment.md`, keeping the base under the PR.
+   2. Commit it, and push it.
+   - NOTE: a later round finds them gone already.
+3. `/pr-test` runs the manual steps of the PR and puts their evidence in its body.
    - Its findings wait in `bug-findings.md` for the bug pass that follows.
-3. The passes over the whole change.
-4. When a pass added a commit, go back to the first step.
+4. The passes over the whole change.
+5. When a pass added a commit, go back to the first step.
 
 When `/pr-test` stops on asks:
 
@@ -120,8 +124,8 @@ Work that ships with no PR gets the passes over the whole change, once, in place
 1. Remove `alignment.md` and commit the removal.
    - With a PR, push it.
    - NOTE: an `alignment.md` committed on the base shows in the PR as a deletion.
-2. Write what the other PRs still need back as `alignment.md`, uncommitted, for the next run.
-   - What was kept only for the run's PR is dropped.
+2. When the shipping decision lists other PRs, put `alignment.md` back, uncommitted, for the next run.
+   - The run's PR is left out of it.
 3. End by telling me that the PR is up, with its URL, or that the work is built.
 
 ## Resuming
