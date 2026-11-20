@@ -5,6 +5,8 @@ description: Run the manual verification steps of the current branch's open PR, 
 
 Run the manual verification steps of the current branch's open PR, and put the evidence of each right under it in the PR body.
 
+Steps that do not reach what they verify are corrected there too.
+
 A step whose result is not the expected one becomes a finding in `bug-findings.md` instead.
 
 ## Process
@@ -17,7 +19,8 @@ A step whose result is not the expected one becomes a finding in `bug-findings.m
    - a tracked file has uncommitted changes
 3. Give the steps to a fresh subagent that runs them all, in order, since a step builds on the ones before it.
 4. Settle the asks it reports, when there are any.
-5. Write the evidence into the PR body, changing nothing else:
+5. Write the steps and their evidence into the PR body, changing nothing else:
+   - A step the subagent corrected is written as it ran it.
    - The evidence of a step goes right under it, in place of any it had.
    - A step whose result was not the expected one, or that was not run, is left with no evidence.
    - An image or a video is referenced by the path of its file.
@@ -43,12 +46,16 @@ The subagent:
 
 1. Reads how the project says to run what the steps need: its documentation, its scripts and its configuration.
 2. Runs each step as written, going to the place it names and acting on the control it names.
+   - When the steps as written do not reach what they verify, it corrects them and runs them corrected:
+     - a step that is missing is added
+     - a place or a control is named as the project names it
+   - A correction changes how a result is reached, never the result expected.
 3. Captures the result of each step, in whatever form shows it:
    - a command's output: text
    - a static look: an image
    - motion or a sequence: a video
 4. Reports the asks alone, when it has any.
-5. Otherwise, reports one of these for each step:
+5. Otherwise, reports the steps as it ran them, with one of these for each:
    - as expected, with the evidence
    - not as expected, with the expected result, the result seen, and how it was run, so that it can be rerun
    - not run, with the step that kept it from running
