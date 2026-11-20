@@ -73,3 +73,12 @@ A finding becomes an ask when:
   - It names that commit, and gives the reason of each side.
 
 Every ask carries the evidence I need to answer.
+
+## Answers
+
+Closing a finding as my answer says:
+
+- A finding I said is no bug gets no fix.
+  - What shows the behavior is meant is still added, so that a later hunt kills the candidate:
+    - a case that passes on it, where a check the project runs by itself can reach it
+    - otherwise, a comment where the code reads as a bug
