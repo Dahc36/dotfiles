@@ -12,13 +12,17 @@ Do not reopen the decisions in it.
 Its last decision, how the work ships, is pending work this skill never builds.
 
 - When no decision says how the work ships, it ships with no PR.
-- When it lists several PRs, build for the first one with work pending, unless the caller names another.
+- When it lists several PRs, build for one alone:
+  - the one the caller names
+  - with none named, the first with work pending
 
 ## Scope
 
 - `alignment.md` is always the one at the root of the opened project.
   - If there is none, say so and stop.
-- When the shipping decision is the only pending work, say that the build is done and stop.
+- Say that the build is done and stop when either holds:
+  - the shipping decision is the only pending work
+  - the PR the caller names has no work pending
 - The working tree must be clean.
   - Uncommitted changes, staged or unstaged, are unexpected: say so and stop without touching them.
 - Work on exactly one commit: a coherent, reviewable change that stands on its own, with the code passing checks afterwards.
