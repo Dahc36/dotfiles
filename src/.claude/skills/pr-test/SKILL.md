@@ -70,9 +70,16 @@ A step becomes an ask when the project lacks the instructions or the tools to ru
 Settling the asks:
 
 1. Put them to me, one at a time.
-2. Write what I accept following every file printed by `aiprinciples prose`.
-3. Commit it alone, under a short headline that fits the project's convention.
-4. Push it, never with force, so that `HEAD` is still the PR's head commit.
-5. Give the steps to a fresh subagent again.
+2. Settle each answer.
+3. Give the steps to a fresh subagent again.
+
+My answer to an ask is either:
+
+- an addition to the project, the proposed one or one of mine:
+  1. Write it following every file printed by `aiprinciples prose`.
+  2. Commit it alone, under a short headline that fits the project's convention.
+  3. Push it, never with force, so that `HEAD` is still the PR's head commit.
+- the step, verified another way:
+  1. Write it into the PR body as I gave it, in place of the step, changing nothing else.
 
 When you cannot ask me, as a subagent cannot, stop and report the asks instead.

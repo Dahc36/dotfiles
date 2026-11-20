@@ -114,7 +114,12 @@ When `/align-commit` stops on a question:
 When `/pr-test` stops on asks:
 
 1. Put each to me.
-2. Commit an addition I accept, and push it.
+2. Settle my answer:
+   - An addition to the project, the proposed one or one of mine:
+     1. Write it following every file printed by `aiprinciples prose`.
+     2. Commit it, and push it.
+   - The step, verified another way:
+     1. Write it into the PR body as I gave it, in place of the step.
 3. Run `/pr-test` again.
 
 Work that ships with no PR gets the passes over the whole change, once, in place of this loop.
