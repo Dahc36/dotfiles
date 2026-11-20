@@ -108,6 +108,7 @@ When `/align-commit` stops on a question:
    - NOTE: a later round finds them gone already.
 3. `/pr-test` runs the manual steps of the PR and puts their evidence in its body.
    - Its findings wait in `bug-findings.md` for the bug pass that follows.
+   - NOTE: when the PR body has no manual steps, it runs nothing, and the loop goes on.
 4. The passes over the whole change.
 5. When a pass added a commit, go back to the first step.
 
