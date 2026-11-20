@@ -49,6 +49,8 @@ The whole change is the range from the base up to `HEAD`.
 The base is:
 
 - with a PR, the branch the PR goes to
+  - The hunts and the squashes take it as origin has it: `origin/<branch>`.
+  - NOTE: the range is then what the PR shows.
 - with no PR, the commit the run starts from
 
 Once approved:
