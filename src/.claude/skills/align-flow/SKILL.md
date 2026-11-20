@@ -123,7 +123,7 @@ Work that ships with no PR gets the passes over the whole change, once, in place
 
 1. Remove `alignment.md` and commit the removal.
    - With a PR, push it.
-   - NOTE: an `alignment.md` committed on the base shows in the PR as a deletion.
+   - NOTE: `alignment.md` is temporary: the history of the work is the only trace it leaves.
 2. When the shipping decision lists other PRs, put `alignment.md` back, uncommitted, for the next run.
    - The run's PR is left out of it.
 3. End by telling me that the PR is up, with its URL, or that the work is built.
