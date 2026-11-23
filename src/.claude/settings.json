@@ -25,5 +25,6 @@
   "feedbackDrafts": "off",
   "tui": "default",
   "theme": "dark",
-  "editorMode": "normal"
+  "editorMode": "normal",
+  "idleCompaction": false
 }
