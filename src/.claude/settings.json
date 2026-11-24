@@ -4,11 +4,6 @@
     "commit": "",
     "pr": ""
   },
-  "statusLine": {
-    "type": "command",
-    "command": "~/.claude/statusline.sh",
-    "refreshInterval": 60
-  },
   "hooks": {
     "Notification": [
       {
@@ -21,6 +16,11 @@
         ]
       }
     ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh",
+    "refreshInterval": 60
   },
   "feedbackDrafts": "off",
   "tui": "default",
