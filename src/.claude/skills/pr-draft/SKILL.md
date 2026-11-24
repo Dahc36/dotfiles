@@ -45,17 +45,22 @@ Whatever sections the convention gives, they should carry:
 - Why this change exists.
   - With the minimum context to understand the change itself, nothing more.
   - When the context says nothing about the why and the change leaves it unclear, write the best inference and start it with `(INFERRED)`.
-- What changes were made, as the core decisions the rest of the changes follow from.
-  - A decision is a choice the diff does not explain by itself; the diff already shows what changed in each file.
+- The changes the rest of the diff follow from.
   - One line per decision, carrying the decision only (reasons should be explained in the "why" section).
-  - Sub decisions or any color added to a decision should be a sub-iem of the main decision.
-  - The same decision applied in several files is one line; specific files should not be named in general.
+  - A change gets a line only when no other line would lead a reviewer to expect it.
+    - A file, a rename, a test, a type or a config value follows from a decision, and is never a line of its own.
   - In whatever order explains them best, which is seldom diff order.
 - When tests or any automation cover changes, just state that: "Covered by CI"
 - How the change is verified.
   - If any manual check is needed, or a smoke test or a whole flow, it should be detailed as numbered steps.
+  - A step is one action a reviewer does without deciding or searching for anything.
+  - The steps start from a state the reviewer can reach, so a check that needs data or setup first creates it.
+    - With the exact command, console snippet, seed or admin action, ready to run.
+    - Built from what the repo already has for that state: seeds, QA helpers, admin actions.
   - A step names the place to go and the control to act on: the story, screen or command, then the button or field.
   - Those names are looked up in the repo, so the reader finds them as written: the story title, the screen route, the button label.
+  - A step that checks something says the result expected: the value, text or state shown.
+  - Steps from `alignment.md` are held to this too, and rewritten when they fall short.
   - Manual steps are followed by placeholders for their evidence, in the same section, with no heading of their own.
     - CI alone gets no evidence, nor a mention of it.
     - Evidence is never captured, only drafted as embeds with `TODO` as their source.
@@ -79,7 +84,7 @@ Only after I say to open the PR:
 1. Trim `alignment.md` when it holds the PR, without committing:
    1. Remove the PR's sub-list.
    2. Remove the shipping decision when no PR is left in it.
-   3. Remove the file when nothing else remains.
+   3. Remove the file when nothing to do remains.
 2. Push the branch when `origin/<branch>` does not exist or is behind: `git push -u origin <branch>`.
    1. Never force push; if the push is rejected, say so and stop.
 3. Read the title from the first line of `PR.md`.
