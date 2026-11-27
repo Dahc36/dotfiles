@@ -50,7 +50,8 @@ Whatever sections the convention gives, they should carry:
   - A change gets a line only when no other line would lead a reviewer to expect it.
     - A file, a rename, a test, a type or a config value follows from a decision, and is never a line of its own.
   - In whatever order explains them best, which is seldom diff order.
-- When tests or any automation cover changes, just state that: "Covered by CI"
+- When no testing is needed, just state "N/A".
+- When tests or any automation cover the changes and no manual test steps are needed, just state "Covered by CI".
 - How the change is verified.
   - If any manual check is needed, or a smoke test or a whole flow, it should be detailed as numbered steps.
   - A step is one action a reviewer does without deciding or searching for anything.
