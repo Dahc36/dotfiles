@@ -114,7 +114,7 @@ fzgco() {
   # once fzf has shown the fast list it swaps in the fifo's content
   local picked fzf_status
   picked=$(_fzg_rows <<< "$lines" | fzf --layout=reverse --header-lines=1 --ansi \
-    --bind "load:unbind(load)+reload-sync(cat '$fifo')")
+    --prompt='checkout> ' --bind "load:unbind(load)+reload-sync(cat '$fifo')")
   fzf_status=$?
 
   if kill -0 $job 2>/dev/null; then
@@ -136,7 +136,9 @@ fzgrm() {
   lines=$(_fzg_pr_states <<< "$lines") || echo "fzgprune: could not fetch PR state" >&2
 
   local picked
-  picked=$(_fzg_rows <<< "$lines" | fzf --layout=reverse --header-lines=1 --multi --ansi) || return
+  # red so it is never mistaken for fzgco
+  picked=$(_fzg_rows <<< "$lines" | fzf --layout=reverse --header-lines=1 --multi --ansi \
+    --prompt='delete> ' --color='prompt:red,pointer:red,marker:red') || return
 
   local line
   for line in ${(f)picked}; do
