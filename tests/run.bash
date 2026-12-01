@@ -5,6 +5,7 @@ set -euo pipefail
 test_suites=(
   "add"
   "aiprinciples"
+  "clean"
   "diff"
   "link"
   "ping"
