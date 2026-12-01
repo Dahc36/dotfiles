@@ -19,18 +19,19 @@ A step whose result is not the expected one becomes a finding in `bug-findings.m
    - a tracked file has uncommitted changes
 3. Give the steps to a fresh subagent that runs them all, in order, since a step builds on the ones before it.
 4. Settle the asks it reports, when there are any.
-5. Write the steps and their evidence into the PR body, changing nothing else:
+5. Update the steps if necessary, changing nothing else:
    - A step the subagent corrected is written as it ran it.
-   - The evidence of a step goes right under it, in place of any it had.
-   - A step whose result was not the expected one, or that was not run, is left with no evidence.
+6. Add the evidence into the PR body, changing nothing else:
+   - Evidence goes right after the steps.
+   - Filter and organize the evidence so that it's checked naturally by following the steps.
    - An image or a video is referenced by the path of its file.
-6. Post the body from a file outside the project: `gh pr edit --body-file <file>`, with one `--attach <file>` per image or video.
+7. Post the body from a file outside the project: `gh pr edit --body-file <file>`, with one `--attach <file>` per image or video.
    - NOTE: `gh` uploads each one and points its reference at the upload.
-7. Write each step whose result was not the expected one into `bug-findings.md`, at the root of the project.
+8. Write each step whose result was not the expected one into `bug-findings.md`, at the root of the project.
    - It is a proven finding, and carries everything the subagent reported.
    - Findings already in the file stay.
    - `.gitignore` is not touched.
-8. End with how many steps got evidence, how many became findings, and the PR URL.
+9. End with how many steps became findings, and the PR URL.
 
 ## Running the steps
 

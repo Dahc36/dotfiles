@@ -53,12 +53,10 @@ The body carries only:
    - Most of the diff shows in no line.
    - Each line carries a decision only (reasons should be explained in the "why" section)
 3. How the change is verified.
-   - What tests or any automation cover is stated as "Covered by CI".
+   - When tests or any automation cover everything, that's stated as "Covered by CI".
    - A manual check is numbered steps.
      - A step names the place to go and the control to act on, as the repo names them.
-   - The evidence of a step sits right under it.
-     - Evidence already in the body of the open PR stays under its step, exactly as it is.
-     - A step with no evidence yet gets none, and no placeholder for it.
+   - The evidence is a separate section from the numbered steps.
 
 The sections they go under are named by the first of these that exists:
 
