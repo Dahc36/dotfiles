@@ -10,7 +10,6 @@ test_suites=(
   "link"
   "ping"
   "pull"
-  "remove"
   "restore"
   "specbranch"
 )

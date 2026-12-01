@@ -23,7 +23,7 @@ From the repo root:
 - `make diff` shows what `make link` would change in a `$HOME` file
 - `make pull` copies a `$HOME` file over its tracked copy
 - `make add` picks a `$HOME` file with `fzpath`, moves it into `src/` and symlinks it back
-- `make remove` picks a `src/` file with `fzf`, deletes it and its symlink in `$HOME`
+- `make clean` deletes every `$HOME` symlink whose `src/` file is gone
 - `make restore` puts a backup's files back into `$HOME`, picked with `fzf`
 - `make test` runs the test suite
 
@@ -52,6 +52,12 @@ Two outcomes need you:
 1. `skipped`: move the directory out of the way, then run `make link` again
 2. `refused`: remove the tracked directory from `src/`, then run `make link` again
    1. NOTE: it means a directory got tracked, and its files now resolve to themselves
+
+## Stop tracking a file
+
+1. Delete it from `src/`
+2. Run `make clean`
+   1. NOTE: on another computer, run it after pulling the deletion
 
 ## Gotchas
 
