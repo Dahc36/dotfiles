@@ -1,9 +1,9 @@
 ---
 name: pr-test
-description: Run the manual verification steps of the current branch's open PR, and put the evidence of each under it in the PR body. Only when I invoke it, or when another skill delegates to it; never on your own initiative.
+description: Run the manual verification steps of the current branch's open PR, and put their evidence after them in the PR body. Only when I invoke it, or when another skill delegates to it; never on your own initiative.
 ---
 
-Run the manual verification steps of the current branch's open PR, and put the evidence of each right under it in the PR body.
+Run the manual verification steps of the current branch's open PR, and put their evidence after them in the PR body.
 
 Steps that do not reach what they verify are corrected there too.
 
@@ -22,8 +22,13 @@ A step whose result is not the expected one becomes a finding in `bug-findings.m
 5. Update the steps if necessary, changing nothing else:
    - A step the subagent corrected is written as it ran it.
 6. Add the evidence into the PR body, changing nothing else:
-   - Evidence goes right after the steps.
-   - Filter and organize the evidence so that it's checked naturally by following the steps.
+   - Evidence goes in one block after the last step, never inside a step.
+   - It is ordered as the steps are, under a heading for each thing it shows.
+   - Evidence that another piece already shows is left out.
+     - A command's output is left out when the images it took are shown.
+   - Images of one page at several widths sit in a table with a column for each width.
+   - Images of pages compared, such as before and after, sit in a table with a column for each page.
+     - Each width is a row.
    - An image or a video is referenced by the path of its file.
 7. Post the body from a file outside the project: `gh pr edit --body-file <file>`, with one `--attach <file>` per image or video.
    - NOTE: `gh` uploads each one and points its reference at the upload.

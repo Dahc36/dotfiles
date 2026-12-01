@@ -56,6 +56,9 @@ The body carries only:
    - When tests or any automation cover everything, that's stated as "Covered by CI".
    - A manual check is numbered steps.
      - A step names the place to go and the control to act on, as the repo names them.
+     - A change to what a person sees is checked at each width the project's browser tests use.
+     - A change that replaces what a person sees today opens both, so they're checked side by side.
+     - A command that only produces what another step already shows is not a step.
    - The evidence is a separate section from the numbered steps.
 
 The sections they go under are named by the first of these that exists:
