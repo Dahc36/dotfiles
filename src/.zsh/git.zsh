@@ -133,7 +133,7 @@ fzgco() {
 fzgrm() {
   local lines
   lines=$(_fzg_branches) || return
-  lines=$(_fzg_pr_states <<< "$lines") || echo "fzgprune: could not fetch PR state" >&2
+  lines=$(_fzg_pr_states <<< "$lines") || echo "fzgrm: could not fetch PR state" >&2
 
   local picked
   # red so it is never mistaken for fzgco
