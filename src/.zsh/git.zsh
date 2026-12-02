@@ -249,6 +249,35 @@ fzgwtcd() {
   cd "${picked##*$'\t'}"
 }
 
+# pick worktrees with fzf (tab marks several) and remove them, leaving their
+# branches; the main checkout cannot be picked, and a dirty worktree stays
+fzgwtrm() {
+  local lines main_checkout
+  lines=$(_fzg_worktrees) || return
+  # git lists the main checkout first
+  main_checkout=$(git worktree list --porcelain | head -n 1)
+  main_checkout=${main_checkout#worktree }
+
+  # the first line is the worktree you stand in, kept as the header
+  local kept=() line dir
+  for line in ${(f)lines}; do
+    dir=${${line#*$'\t'}%%$'\t'*}
+    (( $#kept )) && [[ $dir == $main_checkout ]] && continue
+    kept+=("$line")
+  done
+  lines=$(_fzg_pr_states <<< "${(F)kept}") || echo "fzgwtrm: could not fetch PR state" >&2
+
+  local picked
+  # red like fzgrm, so it is never mistaken for fzgwtcd
+  picked=$(_fzg_worktree_rows <<< "$lines" | fzf --layout=reverse --header-lines=1 --multi --ansi \
+    --prompt='remove worktree> ' --delimiter=$'\t' --with-nth=1 \
+    --color='prompt:red,pointer:red,marker:red') || return
+
+  for line in ${(f)picked}; do
+    git worktree remove "${line##*$'\t'}"
+  done
+}
+
 # pick changed files with fzf (tab marks several) and open them in VS Code
 fzgcode() {
   local root
