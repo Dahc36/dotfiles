@@ -211,8 +211,12 @@ _fzg_pick() {
   local caller=$1 rows=$2 lines=$3
   shift 3
 
-  local fifo
-  fifo=$(mktemp -u) && mkfifo "$fifo" || return
+  # in a directory of its own: at a name `mktemp -u` just used for a file, the
+  # fifo gets opened by whatever watches new files, which breaks its writer
+  local fifo_dir fifo
+  fifo_dir=$(mktemp -d) || return
+  fifo=$fifo_dir/pr_states
+  mkfifo "$fifo" || return
   # without job control the shell stays quiet about the job
   setopt localoptions nomonitor
   ( setopt pipefail; _fzg_pr_states <<< "$lines" | $rows > "$fifo" ) &
@@ -229,7 +233,7 @@ _fzg_pick() {
   elif ! wait $job; then
     echo "$caller: could not fetch PR state" >&2
   fi
-  rm "$fifo"
+  rm -r "$fifo_dir"
   return $fzf_status
 }
 
