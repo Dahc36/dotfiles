@@ -65,9 +65,20 @@ _fzg_pr_states() {
   done
 }
 
+# _fzg_status_color: set REPLY to the color of a PR status: merged green, closed
+# red, draft and open yellow, dim for the `…` of one still to come, none otherwise
+_fzg_status_color() {
+  case $1 in
+    *merged*) REPLY=$'\e[32m' ;;
+    closed*) REPLY=$'\e[31m' ;;
+    draft*|open*) REPLY=$'\e[33m' ;;
+    …) REPLY=$'\e[2m' ;;
+    *) REPLY='' ;;
+  esac
+}
+
 # _fzg_rows: turn the tab-separated lines read from stdin into aligned fzf rows,
-# coloring the status: merged green, closed red, draft and open yellow, and a
-# dim `…` where it is still empty
+# coloring the status, with `…` where it is still empty
 _fzg_rows() {
   local names=() dates=() statuses=() line
   for line in ${(f)"$(cat)"}; do
@@ -82,49 +93,130 @@ _fzg_rows() {
     (( ${#dates[$i]} > date_width )) && date_width=${#dates[$i]}
   done
 
-  local red=$'\e[31m' green=$'\e[32m' yellow=$'\e[33m' dim=$'\e[2m' reset=$'\e[m' color
+  local reset=$'\e[m' REPLY
   for i in {1..$#names}; do
-    case ${statuses[$i]} in
-      *merged*) color=$green ;;
-      closed*) color=$red ;;
-      draft*|open*) color=$yellow ;;
-      …) color=$dim ;;
-      *) color='' ;;
-    esac
+    _fzg_status_color "${statuses[$i]}"
     printf '%-*s  %-*s  %s%s%s\n' \
       $name_width "${names[$i]}" \
       $date_width "${dates[$i]}" \
-      "$color" "${statuses[$i]}" "${color:+$reset}"
+      "$REPLY" "${statuses[$i]}" "${REPLY:+$reset}"
   done
 }
 
-# pick a local branch with fzf and check it out; the list shows at once
-# and the PR states fill in when GitHub answers
-fzgco() {
-  local lines
-  lines=$(_fzg_branches) || return
+# _fzg_worktrees: one tab-separated line per worktree whose directory exists,
+# the one you stand in first, then by commit date: branch (empty on a detached
+# HEAD), path, `*` when dirty (empty otherwise), last commit date, and `merged`
+# when the default branch already contains the branch (empty otherwise)
+_fzg_worktrees() {
+  local current listed
+  current=$(git rev-parse --show-toplevel) || return
+  listed=$(git worktree list --porcelain) || return
+
+  local -A merged
+  local line
+  for line in ${(f)"$(_fzg_branches)"}; do
+    merged[${line%%$'\t'*}]=${line##*$'\t'}
+  done
+
+  # each line starts with two sort keys, cut once sorted: 0 for the worktree
+  # you stand in, and the commit's timestamp
+  local dir branch stamp dirty rank
+  for line in ${(f)listed}; do
+    case $line in
+      worktree\ *) dir=${line#worktree }; continue ;;
+      branch\ *) branch=${line#branch refs/heads/} ;;
+      detached) branch='' ;;
+      *) continue ;;
+    esac
+    [[ -d $dir ]] || continue
+    stamp=$(git -C "$dir" log -1 --format='%ct%x09%cr')
+    dirty=''
+    [[ -n $(git -C "$dir" status --porcelain) ]] && dirty='*'
+    rank=1
+    [[ $dir == $current ]] && rank=0
+    printf '%d\t%s\t%s\t%s\t%s\t%s\t%s\n' $rank \
+      "${stamp%%$'\t'*}" "$branch" "$dir" "$dirty" "${stamp#*$'\t'}" "${merged[$branch]}"
+  done | sort -t $'\t' -k1,1n -k2,2n | cut -f3-
+}
+
+# _fzg_worktree_rows: turn the worktree lines read from stdin into fzf rows of
+# two tab-separated fields: the aligned columns to show (directory name, branch
+# with a yellow `*` when dirty, date, colored status) and the worktree's path;
+# a detached HEAD shows `(detached)` as its branch and no status
+_fzg_worktree_rows() {
+  local names=() branches=() marks=() dates=() statuses=() dirs=() line fields
+  for line in ${(f)"$(cat)"}; do
+    fields=("${(@ps:\t:)line}")
+    dirs+=("${fields[2]}")
+    names+=("${fields[2]:t}")
+    marks+=("${fields[3]}")
+    dates+=("${fields[4]}")
+    if [[ -n ${fields[1]} ]]; then
+      branches+=("${fields[1]}")
+      statuses+=("${fields[5]:-…}")
+    else
+      branches+=('(detached)')
+      statuses+=('')
+    fi
+  done
+
+  local -i name_width=0 branch_width=0 date_width=0 i width
+  for i in {1..$#names}; do
+    (( ${#names[$i]} > name_width )) && name_width=${#names[$i]}
+    width=$(( ${#branches[$i]} + ${#marks[$i]} ))
+    (( width > branch_width )) && branch_width=$width
+    (( ${#dates[$i]} > date_width )) && date_width=${#dates[$i]}
+  done
+
+  local yellow=$'\e[33m' reset=$'\e[m' REPLY
+  for i in {1..$#names}; do
+    _fzg_status_color "${statuses[$i]}"
+    printf '%-*s  %s%s%s%*s  %-*s  %s%s%s\t%s\n' \
+      $name_width "${names[$i]}" \
+      "${branches[$i]}" "${marks[$i]:+$yellow}${marks[$i]}" "${marks[$i]:+$reset}" \
+      $(( branch_width - ${#branches[$i]} - ${#marks[$i]} )) '' \
+      $date_width "${dates[$i]}" \
+      "$REPLY" "${statuses[$i]}" "${REPLY:+$reset}" \
+      "${dirs[$i]}"
+  done
+}
+
+# _fzg_pick: print the row picked with fzf among the lines in $3, which the
+# function named in $2 turns into rows; the list shows at once and the PR states
+# fill in when GitHub answers, a failed fetch being reported under the name in
+# $1; any further argument goes to fzf
+_fzg_pick() {
+  local caller=$1 rows=$2 lines=$3
+  shift 3
 
   local fifo
   fifo=$(mktemp -u) && mkfifo "$fifo" || return
   # without job control the shell stays quiet about the job
   setopt localoptions nomonitor
-  ( setopt pipefail; _fzg_pr_states <<< "$lines" | _fzg_rows > "$fifo" ) &
+  ( setopt pipefail; _fzg_pr_states <<< "$lines" | $rows > "$fifo" ) &
   local job=$!
 
   # once fzf has shown the fast list it swaps in the fifo's content
-  local picked fzf_status
-  picked=$(_fzg_rows <<< "$lines" | fzf --layout=reverse --header-lines=1 --ansi \
-    --prompt='checkout> ' --bind "load:unbind(load)+reload-sync(cat '$fifo')")
-  fzf_status=$?
+  $rows <<< "$lines" | fzf --layout=reverse --header-lines=1 --ansi "$@" \
+    --bind "load:unbind(load)+reload-sync(cat '$fifo')"
+  local fzf_status=$?
 
   if kill -0 $job 2>/dev/null; then
     # a fetch still running dies on its own once it writes to the dead pipe
     kill $job
   elif ! wait $job; then
-    echo "fzgco: could not fetch PR state" >&2
+    echo "$caller: could not fetch PR state" >&2
   fi
   rm "$fifo"
-  (( fzf_status == 0 )) || return $fzf_status
+  return $fzf_status
+}
+
+# pick a local branch with fzf and check it out; the list shows at once
+# and the PR states fill in when GitHub answers
+fzgco() {
+  local lines picked
+  lines=$(_fzg_branches) || return
+  picked=$(_fzg_pick fzgco _fzg_rows "$lines" --prompt='checkout> ') || return
 
   git checkout "${picked%% *}"
 }
@@ -144,6 +236,17 @@ fzgrm() {
   for line in ${(f)picked}; do
     git branch -D "${line%% *}"
   done
+}
+
+# pick a worktree with fzf and move the shell to its root; the list shows at
+# once and the PR states fill in when GitHub answers
+fzgwtcd() {
+  local lines picked
+  lines=$(_fzg_worktrees) || return
+  picked=$(_fzg_pick fzgwtcd _fzg_worktree_rows "$lines" \
+    --prompt='cd worktree> ' --delimiter=$'\t' --with-nth=1) || return
+
+  cd "${picked##*$'\t'}"
 }
 
 # pick changed files with fzf (tab marks several) and open them in VS Code
