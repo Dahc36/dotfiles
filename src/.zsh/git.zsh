@@ -24,6 +24,7 @@ _fzg_branches() {
 # return is non-zero
 _fzg_pr_states() {
   local lines=(${(f)"$(cat)"})
+  (( $#lines )) || return 0
 
   # PRs are looked up by head branch name: GitHub deletes the remote branch once merged
   local query='query($owner:String!,$name:String!' fields='' args=() i
@@ -101,6 +102,27 @@ _fzg_rows() {
       $date_width "${dates[$i]}" \
       "$REPLY" "${statuses[$i]}" "${REPLY:+$reset}"
   done
+}
+
+# the row fzgwt offers above the branches; no branch name holds a space
+_fzg_new_branch_row='new branch'
+
+# _fzg_new_branch_rows: the rows of _fzg_rows for the lines read from stdin,
+# under $_fzg_new_branch_row
+_fzg_new_branch_rows() {
+  local lines
+  lines=$(cat)
+  echo "$_fzg_new_branch_row"
+  [[ -z $lines ]] || _fzg_rows <<< "$lines"
+}
+
+# _fzg_main_checkout: print the path of the main checkout, from any worktree
+_fzg_main_checkout() {
+  local listed
+  listed=$(git worktree list --porcelain) || return
+  # git lists the main checkout first
+  listed=${listed%%$'\n'*}
+  echo "${listed#worktree }"
 }
 
 # _fzg_worktrees: one tab-separated line per worktree whose directory exists,
@@ -238,6 +260,49 @@ fzgrm() {
   done
 }
 
+# create a worktree beside the main checkout and move the shell into it: pick
+# with fzf a local branch that has no worktree, or `new branch` to name one
+# starting at the commit you are on, then type the directory's name; an empty
+# name cancels
+fzgwt() {
+  local main_checkout lines
+  main_checkout=$(_fzg_main_checkout) || return
+  lines=$(_fzg_branches) || return
+
+  local -A has_worktree
+  local line
+  for line in ${(f)"$(git worktree list --porcelain)"}; do
+    [[ $line == branch\ * ]] && has_worktree[${line#branch refs/heads/}]=1
+  done
+  local free=()
+  for line in ${(f)lines}; do
+    (( ${+has_worktree[${line%%$'\t'*}]} )) || free+=("$line")
+  done
+
+  local picked
+  # no header: the branch you are on has a worktree, so it is not listed
+  picked=$(_fzg_pick fzgwt _fzg_new_branch_rows "${(F)free}" \
+    --prompt='add worktree> ' --header-lines=0) || return
+
+  local create=() start=HEAD
+  if [[ $picked == $_fzg_new_branch_row ]]; then
+    local branch=''
+    vared -p 'new branch> ' branch || return
+    [[ -n $branch ]] || return 1
+    create=(-b "$branch")
+  else
+    start=${picked%% *}
+  fi
+
+  local name="${main_checkout:t}-"
+  vared -p 'directory> ' name || return
+  [[ -n $name ]] || return 1
+
+  local dir="${main_checkout:h}/$name"
+  git worktree add "${create[@]}" "$dir" "$start" || return
+  cd "$dir"
+}
+
 # pick a worktree with fzf and move the shell to its root; the list shows at
 # once and the PR states fill in when GitHub answers
 fzgwtcd() {
@@ -254,9 +319,7 @@ fzgwtcd() {
 fzgwtrm() {
   local lines main_checkout
   lines=$(_fzg_worktrees) || return
-  # git lists the main checkout first
-  main_checkout=$(git worktree list --porcelain | head -n 1)
-  main_checkout=${main_checkout#worktree }
+  main_checkout=$(_fzg_main_checkout) || return
 
   # the first line is the worktree you stand in, kept as the header
   local kept=() line dir
