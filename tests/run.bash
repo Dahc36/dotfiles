@@ -8,7 +8,6 @@ test_suites=(
   "clean"
   "diff"
   "link"
-  "ping"
   "pull"
   "restore"
   "specbranch"

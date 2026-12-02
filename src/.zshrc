@@ -103,9 +103,6 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-# Run tmux
-if [ "$TMUX" = "" ]; then tmux; fi
-
 eval "$(mise activate zsh)"
 
 # fzf key bindings: ctrl-r history, ctrl-t files, alt-c cd
