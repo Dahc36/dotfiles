@@ -1,6 +1,9 @@
--- iTerm2, profile "Default" key map (hex codes of one key)
-rex.bind("cmd+backspace", "pane.send_key", { key = "ctrl+u" })
-rex.bind("alt+backspace", "pane.send_key", { key = "alt+backspace" })
-rex.bind("cmd+left", "pane.send_key", { key = "ctrl+a" })
-rex.bind("cmd+right", "pane.send_key", { key = "ctrl+e" })
-rex.bind("delete", "pane.send_key", { key = "ctrl+d" })
+rex.action{
+  name  = "default_shortcuts",
+  title = "Open Default Shortcuts",
+  run   = function()
+    rex.client.queue("client.url.open", {
+      url = "https://www.superlogical.com/rex/docs/reference/mac-actions",
+    })
+  end,
+}
