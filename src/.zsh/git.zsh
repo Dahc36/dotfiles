@@ -36,7 +36,7 @@ _fzg_pr_states() {
   query+="){repository(owner:\$owner,name:\$name){$fields}}"
   # one line per branch with a PR: branch index, PR number, state (DRAFT when open as a draft)
   local jq='.data.repository | to_entries[] | select(.value.nodes[0]) | .value.nodes[0] as $pr
-    | "\(.key | ltrimstr("b")) \($pr.number) \(if $pr.isDraft then "DRAFT" else $pr.state end)"'
+    | "\(.key | ltrimstr("b")) \($pr.number) \(if $pr.state == "OPEN" and $pr.isDraft then "DRAFT" else $pr.state end)"'
 
   local prs
   if ! prs=$(gh api graphql -F owner='{owner}' -F name='{repo}' "${args[@]}" -f query="$query" --jq "$jq" 2>/dev/null); then
