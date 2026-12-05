@@ -1,5 +1,10 @@
 # the tools the prompt shows, in its order
-_prompt_tools=(node go)
+_prompt_tools=(
+  node
+  go
+  ruby
+  java
+)
 
 # a chef hat, which only a Nerd Font draws, in the pink of mise's landing page
 _prompt_mise_icon='%F{#ed9fbc}󰭼%f'
