@@ -110,3 +110,7 @@ source <(fzf --zsh)
 
 # shell functions of my own live in ~/.zsh
 source ~/.zsh/git.zsh
+source ~/.zsh/prompt.zsh
+
+# the theme has nvm's node version in this place, and this machine has no nvm
+RPROMPT='$(_prompt_tool_versions) $(bureau_git_prompt)'
