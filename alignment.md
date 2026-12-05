@@ -1,15 +1,13 @@
-# The prompt shows the node and go versions that would run
+# The prompt tells where its node and go versions come from
 
 ## Facts
 
 - The `bureau` theme of oh-my-zsh draws the prompt.
   - Its git status already uses green, yellow, red, cyan, magenta and blue marks.
-- The right of the prompt shows node and go, each by its name in bold and the version mise has active: `node 22.13.0 go 1.25.3`.
+- The right of the prompt shows node and go, each by its name in bold and the version that would run: `node 22.13.0 go 1.27.4`.
   - `_prompt_tool_versions` of `src/.zsh/prompt.zsh` works them out.
-  - A tool mise has no version for is left out.
-- mise manages node on this machine, among other tools such as ruby, go and python.
-  - A call to it takes between 10 and 25ms.
-  - It does not read `.nvmrc` here.
+  - A version is the one mise has active, or else the one of the first such tool on `PATH` that is not a shim of mise.
+  - A tool that is not there to run is left out.
 - mise has no symbol a terminal can print.
   - Its logo is a drawing of its own, and the project uses no emoji for itself.
   - `mise ls` prints tool names in bright blue and versions in bright green.
@@ -24,9 +22,6 @@
 - No node or go version is set globally, so mise has one active only inside a project that sets it.
   - Outside such a project `go` runs Homebrew's go, and there is no `node` to run.
   - Homebrew's go sits under `$HOMEBREW_PREFIX`, which the shell sets, so its path tells it is Homebrew's.
-  - mise's shim for go comes before it on `PATH`, and hands over to it.
-  - `go version` reports that go in about the same time as a call to mise.
-  - `node --version` takes several times longer.
 - The repo has had no pull request so far.
   - The current branch is `main`.
 - Nothing in `tests/` covers `src/.zshrc` or the files of `src/.zsh/`.
@@ -35,13 +30,6 @@
 ## Decisions
 
 - oh-my-zsh stays, with the `bureau` theme.
-
-### Which version a tool shows
-
-- The version of the tool that would run, where mise sets none.
-  - Today that is Homebrew's go.
-  - It is the bare number, without the `v` or `go` the tool prints before it.
-- Nothing, where the tool is not there to run.
 
 ### How the prompt tells where a version comes from
 
