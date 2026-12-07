@@ -115,12 +115,22 @@ _fzg_main_checkout() {
 
 # _fzg_worktrees: one tab-separated line per worktree whose directory exists,
 # the one you stand in first, then by commit date: branch (empty on a detached
-# HEAD), path, `*` when dirty (empty otherwise), last commit date, and `merged`
-# when the default branch already contains the branch (empty otherwise)
+# HEAD), path, `*` when dirty (empty otherwise), the gear when a process stands
+# in it (empty otherwise, and always for the one you stand in), last commit
+# date, and `merged` when the default branch already contains the branch (empty
+# otherwise); a failure to list the processes is reported under the name in $1
 _fzg_worktrees() {
-  local current listed
+  local caller=$1 current listed
   current=$(git rev-parse --show-toplevel) || return
   listed=$(git worktree list --porcelain) || return
+
+  # the working directory of every process you own, symlinks resolved
+  local cwds
+  if ! cwds=$(lsof -a -d cwd -u $USER -Fn 2>/dev/null); then
+    echo "$caller: could not list the processes" >&2
+    return 1
+  fi
+  cwds=(${${(M)${(f)cwds}:#n*}#n})
 
   local -A merged
   local line
@@ -128,9 +138,11 @@ _fzg_worktrees() {
     merged[${line%%$'\t'*}]=${line##*$'\t'}
   done
 
+  # md-cog, from the Nerd Fonts
+  local gear=$'\U000F0493'
   # each line starts with two sort keys, cut once sorted: 0 for the worktree
   # you stand in, and the commit's timestamp
-  local dir branch stamp dirty rank
+  local dir branch stamp dirty open rank
   for line in ${(f)listed}; do
     case $line in
       worktree\ *) dir=${line#worktree }; continue ;;
@@ -142,28 +154,35 @@ _fzg_worktrees() {
     stamp=$(git -C "$dir" log -1 --format='%ct%x09%cr')
     dirty=''
     [[ -n $(git -C "$dir" status --porcelain) ]] && dirty='*'
+    open=''
     rank=1
-    [[ $dir == $current ]] && rank=0
-    printf '%d\t%s\t%s\t%s\t%s\t%s\t%s\n' $rank \
-      "${stamp%%$'\t'*}" "$branch" "$dir" "$dirty" "${stamp#*$'\t'}" "${merged[$branch]}"
+    if [[ $dir == $current ]]; then
+      rank=0
+    elif (( ${cwds[(I)${(b)dir:A}(|/*)]} )); then
+      open=$gear
+    fi
+    printf '%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' $rank \
+      "${stamp%%$'\t'*}" "$branch" "$dir" "$dirty" "$open" "${stamp#*$'\t'}" "${merged[$branch]}"
   done | sort -t $'\t' -k1,1n -k2,2n | cut -f3-
 }
 
 # _fzg_worktree_rows: turn the worktree lines read from stdin into fzf rows of
-# two tab-separated fields: the aligned columns to show (directory name, branch
-# with a yellow `*` when dirty, date, colored status) and the worktree's path;
-# a detached HEAD shows `(detached)` as its branch and no status
+# two tab-separated fields: the aligned columns to show (directory name with a
+# cyan gear when open, branch with a yellow `*` when dirty, date, colored
+# status) and the worktree's path; a detached HEAD shows `(detached)` as its
+# branch and no status
 _fzg_worktree_rows() {
-  local names=() branches=() marks=() dates=() statuses=() dirs=() line fields
+  local names=() gears=() branches=() marks=() dates=() statuses=() dirs=() line fields
   for line in ${(f)"$(cat)"}; do
     fields=("${(@ps:\t:)line}")
     dirs+=("${fields[2]}")
     names+=("${fields[2]:t}")
+    gears+=("${fields[4]:+ ${fields[4]}}")
     marks+=("${fields[3]}")
-    dates+=("${fields[4]}")
+    dates+=("${fields[5]}")
     if [[ -n ${fields[1]} ]]; then
       branches+=("${fields[1]}")
-      statuses+=("${fields[5]:-…}")
+      statuses+=("${fields[6]:-…}")
     else
       branches+=('(detached)')
       statuses+=('')
@@ -172,17 +191,19 @@ _fzg_worktree_rows() {
 
   local -i name_width=0 branch_width=0 date_width=0 i width
   for i in {1..$#names}; do
-    (( ${#names[$i]} > name_width )) && name_width=${#names[$i]}
+    width=$(( ${#names[$i]} + ${#gears[$i]} ))
+    (( width > name_width )) && name_width=$width
     width=$(( ${#branches[$i]} + ${#marks[$i]} ))
     (( width > branch_width )) && branch_width=$width
     (( ${#dates[$i]} > date_width )) && date_width=${#dates[$i]}
   done
 
-  local yellow=$'\e[33m' reset=$'\e[m' REPLY
+  local yellow=$'\e[33m' cyan=$'\e[36m' reset=$'\e[m' REPLY
   for i in {1..$#names}; do
     _fzg_status_color "${statuses[$i]}"
-    printf '%-*s  %s%s%s%*s  %-*s  %s%s%s\t%s\n' \
-      $name_width "${names[$i]}" \
+    printf '%s%s%s%s%*s  %s%s%s%*s  %-*s  %s%s%s\t%s\n' \
+      "${names[$i]}" "${gears[$i]:+$cyan}" "${gears[$i]}" "${gears[$i]:+$reset}" \
+      $(( name_width - ${#names[$i]} - ${#gears[$i]} )) '' \
       "${branches[$i]}" "${marks[$i]:+$yellow}${marks[$i]}" "${marks[$i]:+$reset}" \
       $(( branch_width - ${#branches[$i]} - ${#marks[$i]} )) '' \
       $date_width "${dates[$i]}" \
@@ -256,7 +277,7 @@ fzgrm() {
 # once and the PR states fill in when GitHub answers
 fzgwtcd() {
   local lines picked
-  lines=$(_fzg_worktrees) || return
+  lines=$(_fzg_worktrees fzgwtcd) || return
   picked=$(_fzg_pick fzgwtcd _fzg_worktree_rows "$lines" \
     --prompt='cd worktree> ' --delimiter=$'\t' --with-nth=1) || return
 
@@ -267,7 +288,7 @@ fzgwtcd() {
 # branches; the main checkout cannot be picked, and a dirty worktree stays
 fzgwtrm() {
   local lines main_checkout
-  lines=$(_fzg_worktrees) || return
+  lines=$(_fzg_worktrees fzgwtrm) || return
   main_checkout=$(_fzg_main_checkout) || return
 
   # the first line is the worktree you stand in, kept as the header
