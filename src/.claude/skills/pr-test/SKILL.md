@@ -24,6 +24,9 @@ A step whose result is not the expected one becomes a finding in `bug-findings.m
 6. Add the evidence into the PR body, changing nothing else:
    - Evidence goes in one block after the last step, never inside a step.
    - It is ordered as the steps are, under a heading for each thing it shows.
+   - Evidence shows only what changed.
+     - A step that sets up the state of a later one gets none.
+     - A step that lands on what the change leaves as it was gets none.
    - Evidence that another piece already shows is left out.
      - A command's output is left out when the images it took are shown.
    - Images of one page at several widths sit in a table with a column for each width.
