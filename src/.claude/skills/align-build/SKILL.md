@@ -7,7 +7,7 @@ Implement one commit's worth of the work agreed in `alignment.md`, so that each 
 
 `alignment.md` is the output of `/align`: a short list of facts and agreed decisions. The pending work is the gap between what it says and what the code does. Do not reopen the decisions in it.
 
-Its last decision, how the work ships, is pending work this skill never builds: `/pr-draft` does.
+Its last decision, how the work ships, is pending work this skill never builds: `/align-pr` does.
 When no decision says how the work ships, it ships with no PR.
 
 ## Scope
@@ -28,14 +28,14 @@ When no decision says how the work ships, it ships with no PR.
 7. Read every file printed by `aiprinciples prose`, then update `alignment.md` following them:
    - Remove every fact and decision that only concerned the work now done. The code is the record of it from here on.
    - Keep facts and decisions that still matter for the remaining work, reworded if the done work changes how they read.
-   - When the work ships as a PR, keep what `/pr-draft` needs for its body, nested under the PR it belongs to in the shipping decision:
+   - When the work ships as a PR, keep what `/align-pr` needs for its body, nested under the PR it belongs to in the shipping decision:
      - why the change exists
      - the decisions the diff does not explain by itself, with their reason
      - the manual verification steps
    - Add nothing about progress: no done sections, checkmarks, changelog or notes about this step. The file must read as if the done work had never been pending.
    - Follow-ups listed for other PRs or branches are pending work too. They stay, with the facts they need, until done or moved somewhere else.
    - When the shipping decision is the only pending work left, the build is done:
-     - with a PR, keep `alignment.md` for `/pr-draft`, the next step to pick
+     - with a PR, keep `alignment.md` for `/align-pr`, the next step to pick
      - with no PR, delete `alignment.md` and say so
 8. Commit with a short headline that fits the repo's convention, then `git reset HEAD~1`. If the commit fails, say so and stop.
 9. Summarize:
