@@ -32,3 +32,10 @@ A unit is local when a reader can hold it whole.
 Inlining past that point trades one jump for a scope the reader carries across code that does not need it, and the locality is gone with the indirection.
 A named unit declared next to its only use keeps both: the name says what the block does, and the position keeps it in view.
 A function passed inline to a call nests its body inside that call; past a few lines, its name says more than the call it is handed to.
+
+## A repeated condition in view is not a duplicate
+
+A container shown only when one of its children is shown restates the children's conditions right above them.
+Whoever adds a child edits that same block, with the container's condition in front of them.
+A copy that sits in the code each such change already edits stays in step.
+It is not a duplicate to remove.
