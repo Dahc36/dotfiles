@@ -53,12 +53,24 @@ The body carries only:
    - Most of the diff shows in no line.
    - Each line carries a decision only (reasons should be explained in the "why" section)
 3. How the change is verified.
-   - When tests or any automation cover everything, that's stated as "Covered by CI".
+   - With no steps, the section says why:
+     - "Covered by CI" when tests or any automation cover everything.
+     - "N/A" when the change needs no verification.
    - A manual check is numbered steps.
-     - A step names the place to go and the control to act on, as the repo names them.
-     - A change to what a person sees is checked at each width the project's browser tests use.
-     - A change that replaces what a person sees today opens both, so they're checked side by side.
-     - A command that only produces what another step already shows is not a step.
+   - What gets a step:
+     - A change to what a person sees gets one at each width the project's browser tests use.
+     - A change that replaces what a person sees today gets one that opens both, so they're checked side by side.
+     - A command that only produces what another step already shows gets none.
+   - How a step is written:
+     - It is one action the reviewer does without deciding or searching.
+     - It names the place to go and the control to act on, as the repo names them.
+     - When it checks something, it says the result expected.
+   - Where the steps start:
+     - From a state the reviewer can reach.
+     - A check that needs data or setup first creates it.
+       - With the exact command, seed or admin action.
+       - Built from what the repo already has for that state.
+   - Steps from `alignment.md` are held to all of it, and rewritten when they fall short.
    - The evidence is a separate section from the numbered steps.
 
 The sections they go under are named by the first of these that exists:
