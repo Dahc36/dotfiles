@@ -285,24 +285,30 @@ fzgwtcd() {
 }
 
 # pick worktrees with fzf (tab marks several) and remove them, leaving their
-# branches; the main checkout cannot be picked, and a dirty worktree stays
+# branches; the main checkout and open worktrees cannot be picked, and a dirty
+# worktree stays
 fzgwtrm() {
   local lines main_checkout
   lines=$(_fzg_worktrees fzgwtrm) || return
   main_checkout=$(_fzg_main_checkout) || return
 
-  # the first line is the worktree you stand in, kept as the header
-  local kept=() line dir
-  for line in ${(f)lines}; do
-    dir=${${line#*$'\t'}%%$'\t'*}
-    (( $#kept )) && [[ $dir == $main_checkout ]] && continue
-    kept+=("$line")
+  # the worktree you stand in comes first; it and the open worktrees are the header
+  local worktrees=(${(f)lines})
+  local headers=("${worktrees[1]}") pickable=() line fields
+  for line in "${(@)worktrees[2,-1]}"; do
+    fields=("${(@ps:\t:)line}")
+    [[ ${fields[2]} == $main_checkout ]] && continue
+    if [[ -n ${fields[4]} ]]; then
+      headers+=("$line")
+    else
+      pickable+=("$line")
+    fi
   done
-  lines=$(_fzg_pr_states <<< "${(F)kept}") || echo "fzgwtrm: could not fetch PR state" >&2
+  lines=$(_fzg_pr_states <<< "${(F)headers}"$'\n'"${(F)pickable}") || echo "fzgwtrm: could not fetch PR state" >&2
 
   local picked
   # red like fzgrm, so it is never mistaken for fzgwtcd
-  picked=$(_fzg_worktree_rows <<< "$lines" | fzf --layout=reverse --header-lines=1 --multi --ansi \
+  picked=$(_fzg_worktree_rows <<< "$lines" | fzf --layout=reverse --header-lines=$#headers --multi --ansi \
     --prompt='remove worktree> ' --delimiter=$'\t' --with-nth=1 \
     --color='prompt:red,pointer:red,marker:red') || return
 
