@@ -7,7 +7,7 @@ argument-hint: '<commit the range begins at>'
 Hunt the quality problems of a range of commits and write the ones that survive into `quality-findings.md`.
 
 The hunt fixes nothing and commits nothing.
-Neither the hunt nor its subagents read my principles.
+The hunt reads none of my principles, and neither do the subagents that kill.
 
 ## The range
 
@@ -26,37 +26,61 @@ A quality problem is something in code or in documentation that:
 
 It counts only on lines the range touched.
 
-It becomes a finding only once its harm is shown as work someone will have to do:
+It becomes a finding only once its harm is shown, as one of:
 
-- a reader: jumping through files, holding several conditions in mind, knowing an unwritten convention
-- a maintainer: touching several places, updating a parallel list, untangling logic
+- a reader's work: jumping through files, holding several conditions in mind, knowing an unwritten convention
+- a maintainer's work: touching several places, updating a parallel list, untangling logic
+- a mistake: the edit someone will plausibly make, and what goes wrong when they do
 
-What costs nobody that work is left alone, however else it could be written.
+What does nobody that harm is left alone, however else it could be written.
 A finding proposes no fix.
+It names no principle.
 
 ## Process
 
-1. Read the diff, with every changed file in full.
-2. List the candidates: each a suspicion and where it sits, with nothing settled yet.
-3. Give each candidate to a fresh subagent that tries to kill it, all in parallel.
+1. Start the principles subagent.
+2. While it works, read the diff, with every changed file in full.
+3. List the hunt's own candidates: each a suspicion and where it sits, with nothing settled yet.
+4. Merge them with the breaks the principles subagent reported.
+   - A place both suspect is one candidate, carrying both suspicions.
+5. Give each candidate to a fresh subagent that tries to kill it, all in parallel.
    - Each works in a git worktree of its own, at the hunted `HEAD`, so that the working tree is never touched.
-4. Remove the worktrees.
-5. Write the survivors into `quality-findings.md`, at the root of the project.
+6. Remove the worktrees.
+7. Write the survivors into `quality-findings.md`, at the root of the project.
    - Each finding carries everything its subagent reported.
    - Findings already in the file stay.
    - With no survivors, nothing is written.
    - `.gitignore` is not touched.
-6. End with how many findings were written.
+8. End with how many findings were written.
+
+## The principles subagent
+
+One fresh subagent:
+
+1. Reads the diff, with every changed file in full.
+2. Reads every file printed by `aiprinciples code`.
+3. Reports each place where the range breaks a principle:
+   - where it sits
+   - the harm, as the principle gives it
 
 ## Killing a candidate
 
 The subagent:
 
-1. Sharpens the suspicion until the harm is work someone will have to do: who does it, and when.
-2. Looks for whatever already spares them that work, wherever it is:
+1. Sharpens the suspicion until the harm is one of:
+   - work someone will have to do: who does it, and when
+   - a mistake: the edit someone will plausibly make, and what goes wrong when they do
+2. Looks for whatever already spares them that harm, wherever it is:
    - the code around it, with its callers
    - the repo's documentation
    - the repo's tooling
-3. Reports one of:
-   - killed: the harm could not be shown, or something already spares that work
+3. Weighs what it found:
+   - Work is spared when the person no longer does it: a test, a type or a tool does it for them.
+   - A mistake is spared only by what fails when the edit is made.
+   - An explanation leaves the work: the reader holds the same conditions, and the maintainer keeps two places true.
+     - The candidate survives.
+     - Its finding carries the reader's work and the maintainer's.
+   - Prose the range wrote still spares the work when it says what code cannot and repeats nothing.
+4. Reports one of:
+   - killed: the harm could not be shown, or something already spares it
    - survived: where it sits, the harm, and what was checked
