@@ -39,3 +39,9 @@ A container shown only when one of its children is shown restates the children's
 Whoever adds a child edits that same block, with the container's condition in front of them.
 A copy that sits in the code each such change already edits stays in step.
 It is not a duplicate to remove.
+
+## An explanation sits with what it explains
+
+A text that explains what a unit shows, such as a help sentence for a row, has to change whenever that row does.
+Written in another unit, it restates the first one's content, and nothing in the first one points back to it.
+Keep the thing and its explanation in one unit, even when the page shows them apart.
