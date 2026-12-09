@@ -58,6 +58,10 @@ The subagent:
    - the problem is no longer there
    - a practice or a principle says to leave it
 4. Makes the fix that a practice or a principle states.
+   - The fix spares the harm the finding names, as the hunt weighs it:
+     - A mistake is spared only by what fails when the edit is made.
+     - An explanation spares neither a mistake nor the work.
+     - When nothing but an explanation would, the finding is an ask.
 5. Runs the project's existing checks that the change can make fail, and gets them passing.
 6. Commits the fix under a short headline that fits the project's convention.
    - `quality-findings.md` is never committed.
