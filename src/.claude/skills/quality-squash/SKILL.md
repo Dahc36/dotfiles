@@ -58,6 +58,8 @@ The subagent:
    - the problem is no longer there
    - a practice or a principle says to leave it
 4. Makes the fix that a practice or a principle states.
+   - The fix makes whole the promise the finding touches, not only the edit the finding names.
+   - It is the check the project gives that kind of promise.
    - The fix spares the harm the finding names, as the hunt weighs it:
      - A mistake is spared only by what fails when the edit is made.
      - An explanation spares neither a mistake nor the work.
@@ -99,3 +101,4 @@ Closing a finding as my answer says:
   - It is never pushed.
 - A finding I said to leave gets no fix.
   - A practice or a principle saying to leave it is still added, so that a later squash drops the finding.
+- A kind of fix I ruled out gets a practice or a principle that rules it out, so that a later squash does not make it again.
