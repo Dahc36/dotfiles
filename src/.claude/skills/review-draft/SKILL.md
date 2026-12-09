@@ -35,16 +35,101 @@ The summary and the `Unsettled` list are not in the draft.
 
 ## A comment
 
-Its wording is rewritten from its finding, never copied, in three parts, in this order, and nothing else:
+It is for the author, who wrote the PR and knows it better than the finding does.
+The finding was written for me, who had not read the PR, so most of it is the PR explained.
 
-1. What is wrong, short, with its consequence on its own line.
-2. The evidence as the finding gives it: the rerunnable command and its output, or the permalinks.
-3. The fix, in the finding's ```suggestion block when it has one, or the way to settle an unsettled bug.
-   - Context the fix depends on goes here too, such as a linked PR or a design left unchecked.
+Every sentence of the comment passes two tests:
+
+- The author learns something from it.
+  - They learn from:
+    - an outcome they did not intend
+    - its cause, in one clause or one line: enough to connect the anchored code to the outcome
+    - code they did not write that their change meets: another caller, a helper that already exists
+    - the fix
+  - They learn nothing from:
+    - what their code does
+    - a walk through the steps between the cause and the outcome
+    - what the finding says to place me in the PR
+- It can be read with only the anchored lines in view.
+  - That is how the author reads it, and how I read the draft.
+
+It selects from its finding and adds nothing to it: `review.md` keeps the rest, for me.
+
+Its wording is rewritten from the finding, never copied, in these parts, in this order, and nothing else:
+
+1. The claim, with its evidence inside it and its consequence after it.
+2. The fix.
 
 No reminder of what the code does, no `BUG` or `QUALITY` label, no finding number.
 
 Code, commands, their output and links are copied from the finding byte for byte, never retyped or translated.
+A part of them may be taken, and whole lines of output left out; no line is altered.
+
+### The claim
+
+What the code does that is wrong, in one or two lines.
+
+Its evidence goes inside it whenever it can: that is the least that shows the claim.
+
+- A claim the author can see at the anchor needs none.
+- A link sits on the one word of the claim it proves or explains: an identifier, a verb, "acá".
+  - More words only when they name one thing together.
+  - A link replaces the explanation: what the linked code shows is not also written out.
+  - Links are not limited in number.
+  - There is no `Sources` list.
+- An enumeration or a table is the claim itself when the claim is a set: the copies of a duplication, the cases compared.
+  - Each item carries its own link.
+- Whatever else the finding gives as evidence is left out, except what stands on its own, below.
+
+Then at most one line of consequence: what happens, or what it costs.
+
+- Its subject is what happens, never a reader or a maintainer: no "quien lea…".
+- A bug always has it.
+- A quality finding leaves it out when the claim already implies it.
+
+Evidence stands on its own, after the consequence, only when the claim cannot hold it:
+
+- A test that shows the bug: one line saying it fails today, "Este test falla actualmente:", then its code.
+  - Neither its run nor the run with the fix.
+- Output, only when it is the wrong outcome itself, cut to the lines that show it.
+
+### The fix
+
+1. One line that proposes it as a statement and ends where the code starts: "Podríamos…:", "Podemos…:".
+   - It is left out when the claim and the code already say it: a rename, a one-line replacement.
+   - It is a question, "¿Te tinca…?", only when the fix is a design choice the author could refuse:
+     - it moves code between files
+     - it adds an abstraction
+     - it changes a behaviour the author chose
+2. The code, in the finding's ```suggestion block when it has one, and otherwise in its regular fenced block.
+3. At most one line naming what else has to change.
+   - No reasons why the fix is better, and no list of its effects.
+   - What the author must know to apply the fix safely stays, however long: a linked PR it depends on, a design left unchecked.
+
+### A bug that is not confirmed
+
+Its shape depends on what the finding leaves open:
+
+- The mechanism: the comment is a question, and has no fix.
+  1. The question, in one line.
+  2. The context the author needs to answer it, in one or two lines.
+  3. The way to settle it, only when it is a manual step: numbered steps and the expected result.
+- The intent, when the fact is settled and only the author knows whether it is wanted: the claim as usual, then the question.
+  - "¿No queremos…?", "¿O es intencional?"
+  - The fix stays.
+- The reach, when the bug is settled and how far it goes is not: a hedge inside the consequence line.
+  - "Creo que…", "puede que…"
+  - No "sin verificar" label, and nothing on how to verify it.
+
+### A finding that repeats an earlier one
+
+A finding repeats an earlier one when it makes the same claim, with the same kind of fix, at another location.
+
+- The first one, in the findings' order, gets the full comment.
+- Each later one points at it in one line: "El mismo … que en `<path>`."
+  - Then its own ```suggestion block, when its finding has one.
+
+### What GitHub refuses
 
 The rules a comment cannot break, since one broken rule gets the whole draft refused when posted:
 
@@ -57,23 +142,31 @@ The rules a comment cannot break, since one broken rule gets the whole draft ref
 
 - Written in Chilean Spanish. Code, identifiers and business terms stay as they are, never translated.
 - Facts are stated impersonally: what happens, when, and what it causes. "esto falla cuando…", "el monto queda…"
-- Recommendations and guidance are proposals, in first person plural or addressed to the author. "podríamos…", "deberíamos…", "¿te parece…?", "¿te tinca…?"
+- Recommendations are statements in first person plural: "podríamos…", "deberíamos…"
 - It follows my prose principles.
 
 ## The judge
+
+It stops a comment from being wrong, never from being short.
 
 Each comment is checked against its finding by a fresh subagent, one that did not write it.
 Spawn it through the Agent tool with a prompt that gives:
 
 - the finding, header included, exactly as in `review.md`
+- the earlier finding too, when the comment points at one
 - the comment: its `path`, `line`, `side`, `startLine` when present, and `body`
 - the rules in "A comment" above, copied in full
 - the task:
-  - under `Blocking:`, report what the comment adds, drops or changes from the finding in the location, the claim, the consequence, the evidence and the fix
-  - under `Blocking:`, report every rule the comment cannot break that it breaks
-  - under `Blocking:`, report code, commands, their output and links that differ from the finding byte for byte
-  - under `Notes:`, report every other rule in "A comment" the comment breaks: the parts, their order, length and voice
-  - leave unreported the Spanish wording, and the reminder of what the code does, the label and the number, all dropped by design
+  - under `Blocking:`, report each of these:
+    - the comment says something the finding does not: a claim, a consequence, evidence or a fix
+    - it contradicts the finding's claim, consequence or fix
+    - it loses the claim
+    - it loses the fix, unless it is a question on an unconfirmed mechanism or points at an earlier comment
+    - its anchor differs from the finding's
+    - code, commands, output or links in it differ from the finding's, other than by leaving some out
+    - it breaks a rule of "What GitHub refuses"
+  - under `Notes:`, report every other rule in "A comment" the comment breaks
+  - leave unreported the Spanish wording, and whatever else of the finding the comment leaves out, since it selects by design
   - return `PASS` alone when there is nothing to report
 
 A comment passes when its report has nothing under `Blocking:`.
