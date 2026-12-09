@@ -273,15 +273,25 @@ fzgrm() {
   done
 }
 
-# pick a worktree with fzf and move the shell to its root; the list shows at
-# once and the PR states fill in when GitHub answers
+# pick a worktree with fzf and open it: in a Rex terminal, in a new tab of your
+# session named after its directory; elsewhere, by moving the shell to its root;
+# the list shows at once and the PR states fill in when GitHub answers
 fzgwtcd() {
-  local lines picked
+  local lines
   lines=$(_fzg_worktrees fzgwtcd) || return
-  picked=$(_fzg_pick fzgwtcd _fzg_worktree_rows "$lines" \
-    --prompt='cd worktree> ' --delimiter=$'\t' --with-nth=1) || return
 
-  cd "${picked##*$'\t'}"
+  local prompt='cd worktree> ' picked
+  [[ -n $REX_BLOCK ]] && prompt='open worktree> '
+  picked=$(_fzg_pick fzgwtcd _fzg_worktree_rows "$lines" \
+    --prompt=$prompt --delimiter=$'\t' --with-nth=1) || return
+
+  local dir=${picked##*$'\t'}
+  if [[ -n $REX_BLOCK ]]; then
+    # quiet like cd: rex prints the new window's ID
+    rex window new -s "$REX_BLOCK" "${dir:t}" -c "$dir" > /dev/null
+  else
+    cd "$dir"
+  fi
 }
 
 # pick worktrees with fzf (tab marks several) and remove them, leaving their
