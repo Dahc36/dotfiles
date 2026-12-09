@@ -18,3 +18,4 @@ Thus, maintaining code should only require changing tests when making intentiona
 
 Testing environments are never entirely true reflections of production environments.
 Tests should avoid creating false sense of confidence around behavior they can't truly test.
+A test's name claims only what its assertions can fail on.
