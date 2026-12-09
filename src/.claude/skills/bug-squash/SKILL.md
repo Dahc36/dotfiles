@@ -48,8 +48,10 @@ The subagent:
 3. Settles an unsettled finding, the way the finding says it can be.
 4. Writes a case that fails while the bug is there, where the checks of that code live.
    - A check the project already runs by itself must reach it, so that the bug cannot come back unnoticed.
+   - When no such check can, the case is a manual step of the PR, written under the PR in `alignment.md`.
+     - NOTE: no check run by itself catches everything; the PR's manual steps cover the rest.
    - The evidence of a proven finding is where the case starts.
-5. Runs the case alone, by name:
+5. Runs the case alone, by name, or does the manual step:
    - When it fails, fixes the bug, until the case passes.
    - When it passes, the finding is refuted, and the case stays as the proof that the behavior is right.
 6. Runs the project's existing checks that the change can make fail, and gets them passing.
@@ -65,7 +67,7 @@ The subagent:
 
 A finding becomes an ask when:
 
-- no check the project runs by itself can reach the bug
+- neither a check the project runs by itself nor a manual step of the PR can reach the bug
   - It proposes the smallest addition to the project's testing or local setup that would.
 - the project lacks the means to settle the finding
   - It proposes the smallest addition that would give them.
