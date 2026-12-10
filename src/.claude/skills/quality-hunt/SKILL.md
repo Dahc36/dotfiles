@@ -35,7 +35,10 @@ It becomes a finding only once its harm is shown, as one of:
 
 - a reader's work: jumping through files, holding several conditions in mind, knowing an unwritten convention
 - a maintainer's work: touching several places, updating a parallel list, untangling logic
-- a mistake: the edit someone will plausibly make, and what goes wrong when they do
+- a mistake: an edit the code invites, and what goes wrong when someone makes it
+  - The code invites it when its shape makes the wrong edit look right, like a misleading name,
+    a parallel list, or a test that claims more than it checks.
+  - NOTE: a line no test would miss is not a mistake by itself, since nothing invites the edit.
 
 What does nobody that harm is left alone, however else it could be written.
 A finding proposes no fix.
@@ -74,7 +77,7 @@ The subagent:
 
 1. Sharpens the suspicion until the harm is one of:
    - work someone will have to do: who does it, and when
-   - a mistake: the edit someone will plausibly make, and what goes wrong when they do
+   - a mistake: the edit the code invites, what invites it, and what goes wrong when someone makes it
 2. Looks for whatever already spares them that harm, wherever it is:
    - the code around it, with its callers
    - the repo's documentation
