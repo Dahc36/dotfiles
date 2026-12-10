@@ -82,6 +82,8 @@ A finding becomes an ask when:
   - It proposes that one.
 - the fix would undo a fix of the range
   - It names that commit, and gives the reason of each side.
+- its harm was there at the beginning of the range
+  - It proposes the fix, and whether it fits the range or belongs in a change of its own.
 
 A proposal is the exact text and its home:
 

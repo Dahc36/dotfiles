@@ -26,6 +26,11 @@ A quality problem is something in code or in documentation that:
 
 It counts only on lines the range touched.
 
+A finding says whether its harm was there at the beginning of the range:
+
+- The range caused it: the harm is not there at the beginning.
+- The range only touched it: the harm is the same at the beginning.
+
 It becomes a finding only once its harm is shown, as one of:
 
 - a reader's work: jumping through files, holding several conditions in mind, knowing an unwritten convention
@@ -83,4 +88,4 @@ The subagent:
    - Prose the range wrote still spares the work when it says what code cannot and repeats nothing.
 4. Reports one of:
    - killed: the harm could not be shown, or something already spares it
-   - survived: where it sits, the harm, and what was checked
+   - survived: where it sits, the harm, whether the harm was there at the beginning of the range, and what was checked
