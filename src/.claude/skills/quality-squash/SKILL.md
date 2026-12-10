@@ -102,5 +102,6 @@ Closing a finding as my answer says:
 - An accepted principle is committed alone, in the repo that holds it, under a short headline.
   - It is never pushed.
 - A finding I said to leave gets no fix.
-  - A practice or a principle saying to leave it is still added, so that a later squash drops the finding.
-- A kind of fix I ruled out gets a practice or a principle that rules it out, so that a later squash does not make it again.
+- A practice or a principle is written only when my answer accepted it.
+  - When I left a finding or ruled out a kind of fix, it stays an ask, proposing the practice or the
+    principle that would stop a later squash from fixing it again.
