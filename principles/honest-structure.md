@@ -28,3 +28,9 @@ Declaring it gives the methods an owner and the signatures their real shape.
 A behavior whose steps are spread over places named for features has no owner.
 Each reader reassembles it, and each change to it starts with a search of everything.
 The thing is declared in one place, and the features it serves reach it there.
+
+## Code that only looks alike is not one thing
+
+Two blocks can read the same and still belong to parts that change apart, such as two layouts each styled its own way.
+Merging them ties each part's next change to the other.
+They are one thing only when a change to one has to reach the other.
