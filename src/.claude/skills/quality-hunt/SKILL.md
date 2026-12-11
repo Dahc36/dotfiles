@@ -14,6 +14,7 @@ The hunt reads none of my principles, and neither do the subagents that kill.
 - It begins at `git merge-base $ARGUMENTS HEAD` and ends at `HEAD`.
 - The diff is `git diff <beginning> HEAD`.
 - Uncommitted changes are not hunted.
+- `alignment.md` is not hunted: `/align` writes it as the work's plan, and it is removed once the work is built.
 - With no argument, or when the range is empty, say so and stop.
 
 ## Quality problems
