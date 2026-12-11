@@ -27,5 +27,6 @@
   "tui": "default",
   "theme": "dark",
   "editorMode": "normal",
+  "verbose": false,
   "idleCompaction": false
 }
