@@ -90,13 +90,31 @@ A pass repeats its round until one adds no commit.
 The round of a bug pass:
 
 1. `/bug-hunt <base>` hunts the whole change into `bug-findings.md`.
+   - Every finding I ignored is then removed from it.
 2. With a `bug-findings.md`, `/bug-squash <base>` closes its findings.
 3. While the file is still there, every finding left in it waits on me:
    1. Put each to me.
    2. Write each answer next to its finding.
+      - A finding I ignore gets no answer: it is removed.
    3. A fresh `/bug-squash <base>` takes the answered findings.
 
 The round of a quality pass is the same, with `/quality-hunt`, `/quality-squash` and `quality-findings.md`.
+
+## Ignored findings
+
+I can answer any finding by ignoring it: it stays as it is, and the run goes on.
+Never propose it: it is mine to bring up.
+
+When I ignore a finding:
+
+1. Remove it from its findings file.
+   - When no finding is left, the file is removed.
+2. Record it in the shipping decision, next to the base: where it sits and its harm, in one line.
+3. Commit `alignment.md`.
+
+A finding is one I ignored when it shows the same harm at the same place.
+
+- Another harm at that place is a finding like any other.
 
 ## The PR loop
 
@@ -104,7 +122,7 @@ Work that ships with no PR skips this loop.
 
 1. `/pr-push <base>` pushes the branch and opens the draft PR, or rewrites the title and body of the open one.
 2. Leave the PR body as the only home of why the change exists, its decisions and its manual steps:
-   1. Remove them from `alignment.md`, keeping the base under the PR.
+   1. Remove them from `alignment.md`, keeping the base and the ignored findings under the PR.
    2. Commit it, and push it.
    - NOTE: a later round finds them gone already.
 3. `/pr-test` runs the manual steps of the PR and puts their evidence in its body.
