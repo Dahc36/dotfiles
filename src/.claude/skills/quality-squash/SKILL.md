@@ -64,10 +64,12 @@ The subagent:
      - A mistake is spared only by what fails when the edit is made.
      - An explanation spares neither a mistake nor the work.
      - When nothing but an explanation would, the finding is an ask.
-5. Runs the project's existing checks that the change can make fail, and gets them passing.
-6. Commits the fix under a short headline that fits the project's convention.
+5. Reads its own diff against every practice and every principle, and fixes what it breaks.
+   - When the fix cannot be made without breaking one, the finding is an ask.
+6. Runs the project's existing checks that the change can make fail, and gets them passing.
+7. Commits the fix under a short headline that fits the project's convention.
    - `quality-findings.md` is never committed.
-7. Reports one of:
+8. Reports one of:
    - fixed, with the commit and its grounds
    - dropped, with the reason
    - an ask
@@ -80,6 +82,8 @@ A finding becomes an ask when:
   - It proposes one that would.
 - its fix is to add a practice or a principle
   - It proposes that one.
+- its fix would break a practice or a principle
+  - It names both, and gives the reason of each side.
 - the fix would undo a fix of the range
   - It names that commit, and gives the reason of each side.
 - its harm was there at the beginning of the range
