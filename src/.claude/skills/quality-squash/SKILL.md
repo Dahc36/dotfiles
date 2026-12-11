@@ -19,16 +19,17 @@ Each finding is a quality problem `/quality-hunt` found in a range of commits: w
 1. Stop and say so, touching nothing, if either holds:
    - there is no `quality-findings.md`
    - a tracked file has uncommitted changes
-2. Give each finding to a fresh subagent that closes it, one at a time, since they share one working tree.
+2. Give the findings to one fresh subagent that groups them.
+3. Give each finding to a fresh subagent that closes it, one at a time, since they share one working tree.
    - A finding whose ask has no answer yet is skipped.
    - A finding I answered is closed as the answer says.
-3. After each subagent, check that `git status --porcelain` prints what it printed before it.
+4. After each subagent, check that `git status --porcelain` prints what it printed before it.
    - Otherwise stop and say so, touching nothing: the next subagent would build on what was left behind.
-4. Then update `quality-findings.md`:
+5. Then update `quality-findings.md`:
    - A closed finding is removed.
    - An ask is written into its finding, with everything the subagent reported.
    - When no finding is left, the file is removed.
-5. End with how many findings were fixed, how many were dropped, and how many wait on me.
+6. End with how many findings were fixed, how many were dropped, and how many wait on me.
 
 ## Grounds
 
@@ -39,6 +40,29 @@ A fix is made only on grounds that state it plainly:
 - a principle: one of the files printed by `aiprinciples code prose`
 
 Never bend a practice or a principle to fit.
+
+## Grouping the findings
+
+Findings one structure brings are closed as one, since fixing each alone leaves the structure to bring the next.
+
+The subagent fixes nothing and commits nothing.
+It leaves out every finding that carries an ask or an answer, since those are mine to settle.
+
+The subagent:
+
+1. Reads every finding, with the code each sits in.
+2. Reads the commits of the range, to know every fix already made and its reason.
+3. Looks for a structure that brings several harms:
+   - the harms of several findings
+   - the harm of a finding and the harm a fix of the range closed, when the finding sits on lines that fix wrote
+     - NOTE: that fix did not hold.
+   - A structure brings them when one change to it would spare each.
+   - Findings that only look alike, or sit close, stay apart.
+4. Rewrites each group in `quality-findings.md` as one finding:
+   - the structure, and where it sits
+   - each finding it replaces, whole
+   - each fix of the range it takes in, with the harm it closed
+5. Reports the groups it made.
 
 ## Closing a finding
 
@@ -64,6 +88,8 @@ The subagent:
      - A mistake is spared only by what fails when the edit is made.
      - An explanation spares neither a mistake nor the work.
      - When nothing but an explanation would, the finding is an ask.
+   - A grouped finding is fixed at its structure, and the fix spares every harm it carries.
+     - A fix of the range it takes in goes when the structure no longer needs it.
 5. Reads its own diff against every practice and every principle, and fixes what it breaks.
    - When the fix cannot be made without breaking one, the finding is an ask.
 6. Runs the project's existing checks that the change can make fail, and gets them passing.
@@ -84,9 +110,11 @@ A finding becomes an ask when:
   - It proposes that one.
 - its fix would break a practice or a principle
   - It names both, and gives the reason of each side.
-- the fix would undo a fix of the range
+- the fix would bring back a harm a fix of the range closed
   - It names that commit, and gives the reason of each side.
 - its harm was there at the beginning of the range
+  - It proposes the fix, and whether it fits the range or belongs in a change of its own.
+- its fix changes code the range never touched
   - It proposes the fix, and whether it fits the range or belongs in a change of its own.
 
 A proposal is the exact text and its home:
