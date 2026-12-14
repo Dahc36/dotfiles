@@ -28,5 +28,6 @@
   "theme": "dark",
   "editorMode": "normal",
   "verbose": false,
-  "idleCompaction": false
+  "idleCompaction": false,
+  "agentPushNotifEnabled": true
 }
