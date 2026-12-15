@@ -19,31 +19,20 @@ The hunt reads none of my principles, and neither do the subagents that kill.
 
 ## Quality problems
 
-A quality problem is something in code or in documentation that:
+A quality problem is code or documentation that, as it is, will be hard to understand, follow or maintain.
 
-- is hard to read or to maintain
-- could be simpler
-- invites a mistake
-
+The hunt prevents bad code; it does not improve fine code.
 It counts only on lines the range touched.
 
-A finding says whether its harm was there at the beginning of the range:
+It becomes a finding only once both are shown:
 
-- The range caused it: the harm is not there at the beginning.
-- The range only touched it: the harm is the same at the beginning.
-
-It becomes a finding only once its harm is shown, as one of:
-
-- a reader's work: jumping through files, holding several conditions in mind, knowing an unwritten convention
-- a maintainer's work: touching several places, updating a parallel list, untangling logic
-- a mistake: an edit the code invites, and what goes wrong when someone makes it
-  - The code invites it when its shape makes the wrong edit look right, like a misleading name,
-    a parallel list, or a test that claims more than it checks.
-  - NOTE: a line no test would miss is not a mistake by itself, since nothing invites the edit.
+- its harm, as one of:
+  - a reader's work: jumping through files, holding several conditions in mind, knowing an unwritten convention
+  - a maintainer's work: touching several places, updating a parallel list, untangling logic
+- a better version, as evidence that one exists
 
 What does nobody that harm is left alone, however else it could be written.
-A finding proposes no fix.
-It names no principle.
+A finding names no principle.
 
 ## Process
 
@@ -70,26 +59,33 @@ One fresh subagent:
 2. Reads every file printed by `aiprinciples code`.
 3. Reports each place where the range breaks a principle:
    - where it sits
-   - the harm, as the principle gives it
+   - the harm, as a reader's work or a maintainer's work
+   - NOTE: a break with neither is not reported.
 
 ## Killing a candidate
 
 The subagent:
 
-1. Sharpens the suspicion until the harm is one of:
-   - work someone will have to do: who does it, and when
-   - a mistake: the edit the code invites, what invites it, and what goes wrong when someone makes it
-2. Looks for whatever already spares them that harm, wherever it is:
+1. Sharpens the suspicion until the harm is work someone will have to do: who does it, and when.
+   - Work that waits on an event counts by whether anyone has to choose the event:
+     - It counts when the code will meet the event with nobody choosing it, like a dependency upgrade.
+     - It does not count when the event takes a decision nobody has made, like moving a folder.
+2. Looks for the same harm at the beginning of the range.
+   - A harm the range made worse counts for the part the range added.
+3. Looks for whatever already spares them that harm, wherever it is:
    - the code around it, with its callers
    - the repo's documentation
    - the repo's tooling
-3. Weighs what it found:
+4. Weighs what it found:
    - Work is spared when the person no longer does it: a test, a type or a tool does it for them.
-   - A mistake is spared only by what fails when the edit is made.
    - An explanation leaves the work: the reader holds the same conditions, and the maintainer keeps two places true.
-     - The candidate survives.
      - Its finding carries the reader's work and the maintainer's.
    - Prose the range wrote still spares the work when it says what code cannot and repeats nothing.
-4. Reports one of:
-   - killed: the harm could not be shown, or something already spares it
-   - survived: where it sits, the harm, whether the harm was there at the beginning of the range, and what was checked
+5. Looks for a better version: one that spares the work without bringing other work.
+6. Reports one of:
+   - killed, when any of these holds:
+     - the harm could not be shown
+     - the harm is the same at the beginning of the range
+     - something already spares it
+     - there is no better version
+   - survived: where it sits, the harm, the better version, and what was checked
