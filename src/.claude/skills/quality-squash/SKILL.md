@@ -6,7 +6,7 @@ argument-hint: '<commit the range begins at>'
 
 Close the findings of `quality-findings.md`, at the root of the project, and leave in it only the ones that need me.
 
-Each finding is a quality problem `/quality-hunt` found in a range of commits: where it sits and its harm, with no fix proposed.
+Each finding is a quality problem `/quality-hunt` found in a range of commits: where it sits, its harm, and a better version.
 
 ## The range
 
@@ -82,11 +82,9 @@ The subagent:
    - the problem is no longer there
    - a practice or a principle says to leave it
 4. Makes the fix that a practice or a principle states.
-   - The fix makes whole the promise the finding touches, not only the edit the finding names.
-   - It is the check the project gives that kind of promise.
+   - The finding's better version is evidence that one exists: the fix is not bound to it.
    - The fix spares the harm the finding names, as the hunt weighs it:
-     - A mistake is spared only by what fails when the edit is made.
-     - An explanation spares neither a mistake nor the work.
+     - An explanation does not spare the work.
      - When nothing but an explanation would, the finding is an ask.
    - A grouped finding is fixed at its structure, and the fix spares every harm it carries.
      - A fix of the range it takes in goes when the structure no longer needs it.
@@ -112,8 +110,6 @@ A finding becomes an ask when:
   - It names both, and gives the reason of each side.
 - the fix would bring back a harm a fix of the range closed
   - It names that commit, and gives the reason of each side.
-- its harm was there at the beginning of the range
-  - It proposes the fix, and whether it fits the range or belongs in a change of its own.
 - its fix changes code the range never touched
   - It proposes the fix, and whether it fits the range or belongs in a change of its own.
 
