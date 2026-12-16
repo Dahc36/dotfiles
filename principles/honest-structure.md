@@ -29,8 +29,9 @@ A behavior whose steps are spread over places named for features has no owner.
 Each reader reassembles it, and each change to it starts with a search of everything.
 The thing is declared in one place, and the features it serves reach it there.
 
-## Code that only looks alike is not one thing
+## Share decisions, not lines
 
-Two blocks can read the same and still belong to parts that change apart, such as two layouts each styled its own way.
-Merging them ties each part's next change to the other.
-They are one thing only when a change to one has to reach the other.
+Code is worth sharing when it holds a decision every part that uses it must make the same way.
+Then a change to the decision is one edit, and no part can drift from the rest.
+Code that holds no such decision spares nothing a change would touch, and ties each part's next change to the others.
+Two layouts that read alike hold none, and neither do the mechanics around a choice each part makes its own way.
